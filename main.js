@@ -19,6 +19,10 @@ import './music-lounge/tuner.js';
 // Initialize PedalBoard
 import './pedalboard/main.js';
 
+// Initialize Metronome
+import './music-lounge/metronome.css';
+import './music-lounge/metronome.js';
+
 // ===== Instruction modals =====
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }

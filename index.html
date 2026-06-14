@@ -18,6 +18,7 @@
     <button class="nav-tab" data-app="scale-practice">Scale Practice</button>
     <button class="nav-tab" data-app="tuner">Tuner</button>
     <button class="nav-tab" data-app="pedalboard">Pedal Board</button>
+    <button class="nav-tab" data-app="metronome">Metronome</button>
 
     <div class="nav-auth">
       <!-- Logged-out state -->
@@ -305,6 +306,46 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- ===== Metronome App ===== -->
+  <div id="metronome-app" class="app-container metro-app hidden">
+    <div class="metro-wrap">
+      <h1 class="metro-title">METRONOME</h1>
+
+      <div class="metro-pendulum-wrap">
+        <div id="metro-pendulum" class="metro-pendulum"></div>
+      </div>
+
+      <div class="metro-bpm-row">
+        <button id="metro-minus" class="metro-bpm-btn">−</button>
+        <div>
+          <div id="metro-bpm-display" class="metro-bpm-display" title="Click to type a BPM">100</div>
+          <div class="metro-bpm-label">BPM</div>
+        </div>
+        <button id="metro-plus" class="metro-bpm-btn">+</button>
+      </div>
+
+      <div>
+        <input id="metro-bpm-slider" class="metro-slider" type="range" min="40" max="240" value="100" />
+        <div class="metro-slider-labels"><span>40</span><span>240</span></div>
+      </div>
+
+      <div id="metro-beat-dots" class="metro-beat-dots"></div>
+
+      <div class="metro-sig-row">
+        <span class="metro-sig-label">TIME SIG</span>
+        <button class="metro-sig-btn" data-beats="2">2/4</button>
+        <button class="metro-sig-btn" data-beats="3">3/4</button>
+        <button class="metro-sig-btn active" data-beats="4">4/4</button>
+        <button class="metro-sig-btn" data-beats="6">6/8</button>
+      </div>
+
+      <div class="metro-btns-row">
+        <button id="metro-start" class="metro-start-btn">START</button>
+        <button id="metro-tap" class="metro-tap-btn">TAP</button>
+      </div>
+    </div>
   </div>
 
   <!-- ===== Music Lounge instructions modal ===== -->

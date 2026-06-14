@@ -1,0 +1,246 @@
+/* ===== Metronome app ===== */
+
+.metro-app {
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.metro-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 20px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- Title ---- */
+.metro-title {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  margin: 0;
+}
+
+/* ---- Pendulum ---- */
+.metro-pendulum-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 180px;
+  position: relative;
+}
+
+.metro-pendulum {
+  width: 4px;
+  height: 160px;
+  background: linear-gradient(to bottom, #888 0%, olive 60%, #fff 100%);
+  border-radius: 2px;
+  transform-origin: top center;
+  transform: rotate(0deg);
+  transition: transform 0s;  /* flash-based, not CSS transition */
+  position: relative;
+}
+
+.metro-pendulum.swinging {
+  /* smooth swing driven by JS flash */
+  transition: transform 0.15s ease-out;
+}
+
+.metro-pendulum::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0c040, olive 55%, #3a3000);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+}
+
+/* ---- BPM display ---- */
+.metro-bpm-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.metro-bpm-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.metro-bpm-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
+.metro-bpm-btn:active { background: rgba(255,255,255,0.2); }
+
+.metro-bpm-display {
+  font-family: 'Major Mono Display', monospace;
+  font-size: 72px;
+  color: #fff;
+  min-width: 130px;
+  text-align: center;
+  cursor: pointer;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.metro-bpm-display:hover { color: #d4c060; }
+
+.metro-bpm-label {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 2px;
+  text-align: center;
+  margin-top: -6px;
+}
+
+/* ---- Slider ---- */
+.metro-slider {
+  width: 280px;
+  accent-color: olive;
+  cursor: pointer;
+  height: 6px;
+}
+
+.metro-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 280px;
+  font-family: 'Major Mono Display', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-top: -4px;
+}
+
+/* ---- Beat dots ---- */
+.metro-beat-dots {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 36px;
+}
+
+.metro-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #333;
+  border: 2px solid #555;
+  transition: background 0.06s, box-shadow 0.06s;
+}
+
+.metro-dot.accent {
+  border-color: olive;
+}
+
+.metro-dot.active {
+  background: olive;
+  box-shadow: 0 0 14px rgba(128,128,0,0.8);
+}
+
+.metro-dot.accent.active {
+  background: #d4c040;
+  box-shadow: 0 0 18px rgba(212,192,64,0.9);
+}
+
+/* ---- Time signature ---- */
+.metro-sig-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.metro-sig-label {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 2px;
+  margin-right: 4px;
+}
+
+.metro-sig-btn {
+  font-family: 'Major Mono Display', monospace;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 2px solid #444;
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.metro-sig-btn:hover { border-color: #888; color: #fff; }
+.metro-sig-btn.active {
+  background: olive;
+  border-color: olive;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(128,128,0,0.5);
+}
+
+/* ---- Buttons row ---- */
+.metro-btns-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.metro-start-btn {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 20px;
+  letter-spacing: 3px;
+  padding: 16px 48px;
+  border-radius: 50px;
+  border: none;
+  background: olive;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.4), 0 6px 14px rgba(0,0,0,0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+}
+.metro-start-btn:hover { background: #808000cc; filter: brightness(1.1); }
+.metro-start-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.4), 0 2px 5px rgba(0,0,0,0.2);
+}
+.metro-start-btn.running {
+  background: #8b1a1a;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.4), 0 6px 14px rgba(139,26,26,0.35);
+}
+.metro-start-btn.running:hover { filter: brightness(1.15); }
+
+.metro-tap-btn {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 16px 24px;
+  border-radius: 50px;
+  border: 2px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  cursor: pointer;
+  transition: all 0.08s;
+}
+.metro-tap-btn:hover { border-color: rgba(255,255,255,0.6); color: #fff; }
+.metro-tap-btn.tapped {
+  background: rgba(255,255,255,0.15);
+  border-color: #fff;
+  color: #fff;
+}
