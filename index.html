@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music Lounge</title>
+  <title>Guitar Lounge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fascinate+Inline&display=swap" rel="stylesheet">
@@ -13,12 +13,15 @@
 
   <!-- ===== Top navigation bar ===== -->
   <nav id="app-nav">
-    <span class="site-title">Music Lounge</span>
-    <button class="nav-tab active" data-app="music-lounge">Fretboard Playground</button>
-    <button class="nav-tab" data-app="scale-practice">Scale Practice</button>
-    <button class="nav-tab" data-app="tuner">Tuner</button>
-    <button class="nav-tab" data-app="pedalboard">Pedal Board</button>
-    <button class="nav-tab" data-app="metronome">Metronome</button>
+    <span class="site-title">Guitar Lounge</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-app="music-lounge">Fretboard Playground</button>
+      <button class="nav-tab" data-app="scale-practice">Scale Practice</button>
+      <button class="nav-tab" data-app="tuner">Tuner</button>
+      <button class="nav-tab" data-app="metronome">Metronome</button>
+      <button class="nav-tab" data-app="pedalboard">Pedal Board</button>
+    </div>
+  
 
     <div class="nav-auth">
       <!-- Logged-out state -->
@@ -31,10 +34,10 @@
     </div>
   </nav>
 
-  <!-- ===== Music Lounge App ===== -->
+  <!-- ===== Guitar Lounge App ===== -->
   <div id="music-lounge-app" class="app-container ml-app">
 
-    <h1 class="logo"> Music Lounge</h1>
+    <h1 class="logo"> Guitar Lounge</h1>
     <div class="whole-guitar">
       <div class="guitar-body">
         <div class="body-detail"></div>
@@ -271,6 +274,12 @@
 
     <button id="tuner-toggle" class="tuner-toggle">Start Tuner</button>
 
+    <!-- tuning preset selector (relabels the headstock + highlight targets) -->
+    <div class="tuner-tuning">
+      <label for="tuner-tuning-select">TUNING</label>
+      <select id="tuner-tuning-select" aria-label="Select tuning"></select>
+    </div>
+
     <!-- faint center reference line: top of screen down into the headstock -->
     <div class="tuner-centerline"></div>
 
@@ -297,12 +306,12 @@
     <div class="tuner-headstock">
       <div class="tuner-nut"></div>
       <div class="tuner-plate">
-        <div class="tuner-peg left"  data-note="e"><span>E</span></div>
-        <div class="tuner-peg left"  data-note="a"><span>A</span></div>
-        <div class="tuner-peg left"  data-note="d"><span>D</span></div>
-        <div class="tuner-peg right" data-note="g"><span>G</span></div>
-        <div class="tuner-peg right" data-note="b"><span>B</span></div>
-        <div class="tuner-peg right" data-note="e"><span>E</span></div>
+        <div class="tuner-peg left"  data-string="6"><span>E</span></div>
+        <div class="tuner-peg left"  data-string="5"><span>A</span></div>
+        <div class="tuner-peg left"  data-string="4"><span>D</span></div>
+        <div class="tuner-peg right" data-string="3"><span>G</span></div>
+        <div class="tuner-peg right" data-string="2"><span>B</span></div>
+        <div class="tuner-peg right" data-string="1"><span>E</span></div>
       </div>
     </div>
 
@@ -348,7 +357,7 @@
     </div>
   </div>
 
-  <!-- ===== Music Lounge instructions modal ===== -->
+  <!-- ===== Guitar Lounge instructions modal ===== -->
   <div id="ml-modal" class="site-modal hidden">
     <div class="site-modal-box">
       <div class="site-modal-header">INSTRUCTIONS</div>
@@ -398,7 +407,7 @@
         </label>
         <button type="submit" class="auth-submit">Log In</button>
         <p id="login-msg" class="auth-msg"></p>
-        <p class="auth-switch">New to Music Lounge?
+        <p class="auth-switch">New to Guitar Lounge?
           <button type="button" class="auth-link" id="to-signup">Create an account</button>
         </p>
       </form>
@@ -428,11 +437,100 @@
           <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
         </label>
         <button type="submit" class="auth-submit">Create Account</button>
+        <p class="auth-consent">By creating an account, you agree to our
+          <button type="button" class="auth-link" id="to-privacy">Privacy Policy</button>.</p>
         <p id="signup-msg" class="auth-msg"></p>
         <p class="auth-switch">Already have an account?
           <button type="button" class="auth-link" id="to-login">Log in</button>
         </p>
       </form>
+    </div>
+  </div>
+
+  <!-- ===== Privacy: persistent button (bottom-left, every page) ===== -->
+  <button id="privacy-btn" class="privacy-fab" aria-haspopup="dialog" aria-controls="privacy-modal">Privacy</button>
+
+  <!-- ===== Privacy Policy modal ===== -->
+  <div id="privacy-modal" class="site-modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-header">
+    <div class="site-modal-box privacy-box">
+      <div id="privacy-modal-header" class="site-modal-header">PRIVACY POLICY</div>
+      <div class="site-modal-body privacy-body">
+        <p class="privacy-meta">Last updated: June 14, 2026</p>
+
+        <p>This Privacy Policy explains how Guitar Lounge (&ldquo;we,&rdquo; &ldquo;us&rdquo;) handles
+        information when you use this website. By using the site or creating an account, you agree
+        to the practices described here.</p>
+
+        <h3>Who we are</h3>
+        <p>Guitar Lounge is a free set of browser-based tools for guitarists (a fretboard playground,
+        scale practice, tuner, metronome, and pedalboard). The site is operated by
+        <strong>Guitar Lounge Support</strong>. For any privacy question, contact us at
+        <strong>contact@guitar-lounge.com</strong>.</p>
+
+        <h3>Information we collect</h3>
+        <p>We collect only what you give us when you choose to create an account:</p>
+        <ul>
+          <li><strong>Account details</strong> — your name, email address, and a password. Accounts,
+          passwords, and login sessions are handled by our authentication provider, Supabase.
+          Passwords are stored by Supabase in hashed form; we never see or store your raw password.</li>
+          <li><strong>Session data</strong> — once you log in, a login token is stored in your
+          browser so you stay signed in. It is removed when you sign out.</li>
+        </ul>
+        <p>If you never create an account, we do not collect personal information about you through
+        the site.</p>
+
+        <h3>Microphone and audio — processed only on your device</h3>
+        <p>The Tuner and Pedalboard ask for microphone access, and the Pedalboard can load an audio
+        file you select. <strong>This audio is processed entirely inside your own browser in real
+        time. It is never recorded, uploaded, transmitted, or stored by us.</strong> Microphone
+        access is used only while those tools are active and stops when you leave them. Any audio
+        file you load stays on your device.</p>
+
+        <h3>How we use your information</h3>
+        <p>We use your account details only to create and secure your account, sign you in, and
+        display your name while you are logged in. We do not sell your personal information, and we
+        do not use it for advertising.</p>
+
+        <h3>Service providers</h3>
+        <p>We rely on a few third-party services to run the site. They process data on our behalf or
+        deliver content to your browser:</p>
+        <ul>
+          <li><strong>Supabase</strong> — account authentication and storage of your account details.</li>
+          <li><strong>Vercel</strong> — website hosting and delivery.</li>
+          <li><strong>Google Fonts</strong> — web fonts; <strong>esm.sh</strong> and
+          <strong>GitHub Pages</strong> — audio libraries and instrument samples loaded by the music
+          tools. When your browser requests these files, the provider may receive your IP address as
+          part of the normal web request.</li>
+        </ul>
+
+        <h3>Cookies and local storage</h3>
+        <p>We do not use advertising or tracking cookies. We use only the browser storage needed to
+        keep you logged in, as described above.</p>
+
+        <h3>Keeping and deleting your data</h3>
+        <p>We keep your account details for as long as your account exists. You can ask us to delete
+        your account and associated personal data at any time by emailing
+        <strong>contact@guitar-lounge.com</strong>, and we will remove it.</p>
+
+        <h3>Children</h3>
+        <p>This site is not directed to children under 13, and we do not knowingly collect personal
+        information from them. If you believe a child has provided us information, contact us and we
+        will delete it.</p>
+
+        <h3>Your choices</h3>
+        <p>Depending on where you live, you may have rights to access, correct, or delete your
+        personal information, or to object to certain processing. To exercise any of these, email
+        <strong>contact@guitar-lounge.com</strong>.</p>
+
+        <h3>Changes to this policy</h3>
+        <p>We may update this policy from time to time. When we do, we will revise the
+        &ldquo;Last updated&rdquo; date above. Continued use of the site after a change means you
+        accept the updated policy.</p>
+
+        <h3>Contact</h3>
+        <p>Questions about this policy or your data? Email <strong>contact@guitar-lounge.com</strong>.</p>
+      </div>
+      <button class="site-modal-close" data-modal="privacy-modal">Close</button>
     </div>
   </div>
 

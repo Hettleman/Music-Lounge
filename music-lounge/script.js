@@ -216,120 +216,10 @@ export function updateUsersNotes(note, stringNum, source = "user", fret = null) 
 
 
 
-function findNotePosition(note) {
-    for (let i = 0; i < chromaticScale.length; i++) {
-        if (note == chromaticScale[i]) {
-            return i;
-        }
-    }
-}
-
-function findAllUserNotePositions() {
-    usersNotes.forEach(noteObject => {
-        noteObject.notePosition = findNotePosition(noteObject.note);
-    });
-}
-
-
-// function findClosestIntervalsForAllUsersNotes() {
-//     usersNotes.forEach(noteObject => {
-//         let currentNotePosition = noteObject.notePosition;
-//         let intervalCalculationsObject = doIntervalCalculationsForANote(currentNotePosition);
-//         updateUsersNotesWithIntervals(noteObject, intervalCalculationsObject)
-//     });
-// }
-
-// function doIntervalCalculationsForANote(currentNotePosition) {
-//     let closestRightInterval = 12;
-//     let closestLeftInterval = 12;
-//     let noteOnRight = "";
-//     let noteOnLeft = "";
-//     let intervalDistance;
-//     usersNotes.forEach(noteObject => {
-//         intervalDistance = noteObject.notePosition-currentNotePosition;
-//         intervalDistance = reinterpretHighNoteIntervals(intervalDistance);
-//         if (Math.abs(intervalDistance) < Math.abs(closestLeftInterval) && intervalDistance != 0 && intervalDistance < 0) {
-//             closestLeftInterval = intervalDistance;
-//             noteOnLeft = noteObject.note;
-//         }
-//         if (Math.abs(intervalDistance) < Math.abs(closestRightInterval) && intervalDistance != 0 && intervalDistance > 0) {
-//             closestRightInterval = intervalDistance;
-//             noteOnRight = noteObject.note;
-//         }
-//         // secondClosestInterval = Math.min(closestRightInterval, closestLeftInterval);
-//     })
-//     let intervalCalculationsObject = {
-//         closestLeftInterval: Math.abs(closestLeftInterval),
-//         closestRightInterval: closestRightInterval,
-//         noteOnLeft: noteOnLeft,
-//         noteOnRight: noteOnRight
-//     }
-//     return intervalCalculationsObject;
-// }
-
-// function reinterpretHighNoteIntervals(intervalDistance) {
-//     let sign = -1*(intervalDistance/Math.abs(intervalDistance));
-//     if (Math.abs(intervalDistance) > 6) {
-//         intervalDistance = sign*(12-Math.abs(intervalDistance));
-//     }
-//     return intervalDistance;
-// }
-
-// function updateUsersNotesWithIntervals(noteObject, intervalCalculationsObject) {
-//     noteObject.noteOnLeftDistance = intervalCalculationsObject.closestLeftInterval;
-//     noteObject.noteOnRightDistance = intervalCalculationsObject.closestRightInterval;
-//     noteObject.noteOnLeft = intervalCalculationsObject.noteOnLeft,
-//     noteObject.noteOnRight = intervalCalculationsObject.noteOnRight
-// }
-
-
-
-// function displayChord() {
-//     if (checkForMajorChord()) {
-//         updateChordObject(checkForMajorChord(), "major")
-//         console.log(checkForMajorChord());
-//         chordLabelText.textContent = checkForMajorChord() + "major";
-//     } else if (checkForMinorChord()) {
-//         updateChordObject(checkForMinorChord(), "minor")
-//         chordLabelText.textContent = checkForMinorChord();        
-//         console.log(checkForMinorChord());
-//     }
-// }
-
 export function displayChord() {
     const result = chords.findChord(usersNotes);
     chordLabelText.textContent = result.label;
 }
-
-// function updateChordObject(functionName, mood) {
-//     chordObject.usersNotes = usersNotes;
-//     chordObject.root = functionName;
-//     chordObject.mood = mood;
-//     chordlength = usersNotes.length;
-//     console.log("CHORD OBJECRT " + chordObject.root)
-// }
-
-// function checkForMajorChord() {
-//     for (let i = 0; i < usersNotes.length; i++) {
-//         let note = usersNotes[i]
-//         if (note.noteOnLeftDistance == 4 && note.noteOnRightDistance == 3) {
-//             return note.noteOnLeft;
-//         }
-//     };
-//     return false;
-// }
-
-// function checkForMinorChord() {
-//     for (let i = 0; i < usersNotes.length; i++) {
-//         let note = usersNotes[i]
-//         if (note.noteOnLeftDistance == 3 && note.noteOnRightDistance == 4) {
-//             return note.noteOnLeft + " minor";
-//         }
-//     };
-//     return false;
-// }
-
-
 
 // Initialize usersNotes with all open string defaults on load
 for (let i = 1; i <= 6; i++) {
@@ -396,10 +286,6 @@ document.querySelector('.clear-btn').addEventListener('click', function () {
     // Clear chord display
     chordLabelText.textContent = '';
 });
-
-/////// Intervals ////////////
-// Maj: 4, 3
-// Min: 3, 4
 
 
 /////////// capo.js ///////////

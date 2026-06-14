@@ -39,6 +39,18 @@ document.querySelectorAll('.site-modal').forEach(modal => {
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal.id); });
 });
 
+// ===== Privacy policy =====
+// Persistent bottom-left button (visible on every tab) opens the policy.
+document.getElementById('privacy-btn').addEventListener('click', () => openModal('privacy-modal'));
+// "Privacy Policy" link inside the sign-up form.
+document.getElementById('to-privacy').addEventListener('click', () => openModal('privacy-modal'));
+
+// Close any open modal with the Escape key.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.site-modal:not(.hidden)').forEach(m => closeModal(m.id));
+});
+
 // ===== Auth (login / signup) via Supabase =====
 const navLoginBtn = document.getElementById('nav-login-btn');
 const navSignupBtn = document.getElementById('nav-signup-btn');
@@ -70,11 +82,14 @@ loginForm.addEventListener('submit', async (e) => {
     return;
   }
   const { email, password } = loginForm.elements;
+  const loginSubmit = loginForm.querySelector('[type="submit"]');
   msg.textContent = 'Signing in…';
+  loginSubmit.disabled = true;
   const { error } = await supabase.auth.signInWithPassword({
     email: email.value,
     password: password.value,
   });
+  loginSubmit.disabled = false;
   if (error) {
     msg.textContent = error.message;
     msg.classList.add('error');
@@ -103,7 +118,9 @@ signupForm.addEventListener('submit', async (e) => {
     msg.classList.add('error');
     return;
   }
+  const signupSubmit = signupForm.querySelector('[type="submit"]');
   msg.textContent = 'Creating your account…';
+  signupSubmit.disabled = true;
   const { data, error } = await supabase.auth.signUp({
     email: email.value,
     password: password.value,
@@ -113,6 +130,7 @@ signupForm.addEventListener('submit', async (e) => {
       emailRedirectTo: window.location.origin,
     },
   });
+  signupSubmit.disabled = false;
   if (error) {
     msg.textContent = error.message;
     msg.classList.add('error');
