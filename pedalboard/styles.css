@@ -1,0 +1,385 @@
+/* ================= PedalBoard — scoped under .pb-app ================= */
+
+.pb-app {
+  --bg: #e3d1b8;
+  --bg-raised: rgb(218, 198, 168);
+  --board: rgb(58, 40, 16);
+  --board-edge: rgb(110, 78, 36);
+  --text: #fff;
+  --text-dim: rgba(255, 255, 255, 0.65);
+  --accent: olive;
+  --p-face: #444;
+  --p-face-2: #333;
+  --p-trim: #888;
+
+  background: var(--bg);
+  color: #3a2a10;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: sepia(20%);
+}
+
+.pb-app #app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ================= Top bar ================= */
+
+.pb-app #top-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 22px;
+  background: olive;
+  border-bottom: 3px solid rgba(0, 0, 0, 0.3);
+  position: relative;
+  min-height: 110px;
+}
+
+.pb-app #input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 240px;
+  flex: 0 0 auto;
+  z-index: 1;
+}
+
+.pb-app .pb-logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 52px;
+  letter-spacing: 6px;
+  font-family: 'Major Mono Display', monospace;
+  font-weight: normal;
+  color: #fff;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  pointer-events: none;
+  margin: 0;
+}
+.pb-app .pb-logo span { color: #fff; }
+
+.pb-app .input-controls { display: flex; gap: 6px; align-items: center; }
+
+/* Instructions button — bottom-right corner */
+.pb-app .pb-help-btn {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  padding: 9px 18px;
+  background: olive;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.pb-app .pb-help-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.pb-app .input-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-family: 'Fascinate Inline', cursive;
+  letter-spacing: 1px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.pb-app .input-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.38); }
+.pb-app .input-btn:disabled { opacity: 0.38; cursor: default; }
+.pb-app .input-btn .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.pb-app .input-btn.live .dot { background: #ff5555; box-shadow: 0 0 6px #ff5555; }
+.pb-app .input-btn.live { background: rgba(0, 0, 0, 0.35); }
+
+.pb-app .meter-wrap { display: flex; align-items: center; gap: 8px; }
+.pb-app #vu-meter {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+.pb-app #input-label {
+  font-size: 12px;
+  font-family: 'Fascinate Inline', cursive;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 1px;
+}
+
+/* ================= Pedal tray ================= */
+
+.pb-app #pedal-tray {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  z-index: 1;
+}
+
+.pb-app .tray-pedal {
+  width: 78px;
+  height: 96px;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 6px;
+  cursor: grab;
+  background: linear-gradient(160deg, var(--p-face), var(--p-face-2));
+  border: 1px solid var(--p-trim);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.pb-app .tray-pedal:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.pb-app .tray-pedal:active { cursor: grabbing; }
+
+.pb-app .tray-pedal .mini-knobs { display: flex; gap: 5px; }
+.pb-app .tray-pedal .mini-knob {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #666, #1a1a1a);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.pb-app .tray-pedal .mini-switch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8d8d8, #5e5e5e 70%);
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+.pb-app .tray-pedal .name {
+  font-size: 8px;
+  font-family: 'Fascinate Inline', cursive;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* ================= Board area ================= */
+
+.pb-app #board-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.pb-app #signal-label-in,
+.pb-app #signal-label-out {
+  font-size: 11px;
+  font-family: 'Fascinate Inline', cursive;
+  letter-spacing: 2px;
+  color: rgba(80, 55, 20, 0.55);
+  white-space: nowrap;
+}
+
+.pb-app #pedal-board {
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 30px;
+  overflow-x: auto;
+  /* Dark wood grain matching the fretboard aesthetic */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.07) 0px, rgba(0, 0, 0, 0.07) 1px,
+      transparent 1px, transparent 22px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px, transparent 30px
+    ),
+    linear-gradient(rgb(72, 50, 22), rgb(56, 38, 14) 30%, rgb(46, 31, 10));
+  border: 2px solid var(--board-edge);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.5),
+    0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.pb-app #board-hint {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  font-family: 'Fascinate Inline', cursive;
+  letter-spacing: 2px;
+  color: rgba(200, 165, 100, 0.3);
+  pointer-events: none;
+}
+.pb-app #pedal-board:not(.empty) #board-hint { display: none; }
+.pb-app #pedal-board.drag-over { border-color: olive; box-shadow: inset 0 0 60px rgba(0,0,0,0.5), 0 0 12px rgba(128,128,0,0.4); }
+
+.pb-app .drop-marker {
+  width: 4px;
+  align-self: stretch;
+  margin: 20px 0;
+  border-radius: 2px;
+  background: olive;
+  box-shadow: 0 0 10px olive;
+  flex-shrink: 0;
+}
+
+/* ================= Pedal on the board ================= */
+
+.pb-app .pedal {
+  position: relative;
+  width: 150px;
+  border-radius: 9px;
+  padding: 10px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: grab;
+  background: linear-gradient(160deg, var(--p-face), var(--p-face-2));
+  border: 1px solid var(--p-trim);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+.pb-app .pedal:active { cursor: grabbing; }
+.pb-app .pedal.dragging { opacity: 0.35; }
+
+.pb-app .pedal .head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pb-app .pedal .led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3c3c3c;
+  border: 1px solid #1c1c1c;
+  cursor: pointer;
+}
+.pb-app .pedal .led.on {
+  background: #ff3333;
+  box-shadow: 0 0 9px #ff3333, 0 0 3px #ff8888 inset;
+}
+
+.pb-app .pedal .remove {
+  width: 17px;
+  height: 17px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.pb-app .pedal .remove:hover { background: #a22; color: #fff; }
+
+.pb-app .pedal .pedal-name {
+  font-size: 11px;
+  font-family: 'Fascinate Inline', cursive;
+  letter-spacing: 1.5px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.pb-app .pedal .knobs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.pb-app .knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.pb-app .knob canvas { cursor: ns-resize; }
+.pb-app .knob .knob-label {
+  font-size: 8px;
+  font-family: 'Fascinate Inline', cursive;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.pb-app .knob .knob-value {
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-app .pedal .switch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8d8d8, #5a5a5a 72%);
+  border: 3px solid #222;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.pb-app .pedal .switch:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ================= Per-pedal colour schemes ================= */
+
+.pb-app [data-type="distortion"] { --p-face: #c33a1f; --p-face-2: #7e1f0e; --p-trim: #e8744f; }
+.pb-app [data-type="overdrive"]  { --p-face: #d8a021; --p-face-2: #8f6410; --p-trim: #f0c463; }
+.pb-app [data-type="delay"]      { --p-face: #2773c8; --p-face-2: #154a88; --p-trim: #6aa6e8; }
+.pb-app [data-type="reverb"]     { --p-face: #7a3fc0; --p-face-2: #4c2380; --p-trim: #ab7ce6; }
+.pb-app [data-type="chorus"]     { --p-face: #1f9a78; --p-face-2: #11604a; --p-trim: #62cbb0; }
+
+/* ================= Status bar ================= */
+
+.pb-app #status-bar {
+  display: none;
+}
+
+/* file drag-over highlight */
+.pb-app.file-drag #pedal-board { border-color: olive; }
