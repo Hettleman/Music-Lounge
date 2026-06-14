@@ -192,6 +192,21 @@ body {
 }
 .nav-auth-btn:active { transform: translateY(1px); }
 
+/* Logged-in user label */
+.nav-user {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Toggle logged-in vs logged-out controls */
+.nav-auth .hidden { display: none; }
+
 /* ===== Auth modal forms ===== */
 .auth-box {
   position: relative;

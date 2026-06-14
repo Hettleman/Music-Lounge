@@ -1,5 +1,7 @@
 // main.js — nav switching + app initialization
 
+import { supabase } from './supabase.js';
+
 import './nav.css';
 import './music-lounge/styles.css';
 import './pedalboard/styles.css';
@@ -33,9 +35,14 @@ document.querySelectorAll('.site-modal').forEach(modal => {
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal.id); });
 });
 
-// ===== Auth (login / signup) — UI only, not connected to a backend yet =====
-document.getElementById('nav-login-btn').addEventListener('click', () => openModal('login-modal'));
-document.getElementById('nav-signup-btn').addEventListener('click', () => openModal('signup-modal'));
+// ===== Auth (login / signup) via Supabase =====
+const navLoginBtn = document.getElementById('nav-login-btn');
+const navSignupBtn = document.getElementById('nav-signup-btn');
+const navUser = document.getElementById('nav-user');
+const navLogoutBtn = document.getElementById('nav-logout-btn');
+
+navLoginBtn.addEventListener('click', () => openModal('login-modal'));
+navSignupBtn.addEventListener('click', () => openModal('signup-modal'));
 
 // Switch between the two forms
 document.getElementById('to-signup').addEventListener('click', () => {
@@ -47,25 +54,41 @@ document.getElementById('to-login').addEventListener('click', () => {
   openModal('login-modal');
 });
 
-// Submit handlers — no DB yet, so just validate locally and confirm in the UI
+// --- Log in ---
 const loginForm = document.getElementById('login-form');
-loginForm.addEventListener('submit', (e) => {
+loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('login-msg');
+  msg.classList.remove('error');
   if (!loginForm.checkValidity()) {
     msg.textContent = 'Please enter your email and password.';
     msg.classList.add('error');
     return;
   }
-  msg.classList.remove('error');
-  msg.textContent = 'Looks good! Accounts aren’t connected yet.';
+  const { email, password } = loginForm.elements;
+  msg.textContent = 'Signing in…';
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.value,
+    password: password.value,
+  });
+  if (error) {
+    msg.textContent = error.message;
+    msg.classList.add('error');
+    return;
+  }
+  // onAuthStateChange handles the UI; just tidy up the form.
+  msg.textContent = '';
+  loginForm.reset();
+  closeModal('login-modal');
 });
 
+// --- Sign up ---
 const signupForm = document.getElementById('signup-form');
-signupForm.addEventListener('submit', (e) => {
+signupForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('signup-msg');
-  const { password, confirm } = signupForm.elements;
+  msg.classList.remove('error');
+  const { name, email, password, confirm } = signupForm.elements;
   if (!signupForm.checkValidity()) {
     msg.textContent = 'Please fill in every field.';
     msg.classList.add('error');
@@ -76,8 +99,64 @@ signupForm.addEventListener('submit', (e) => {
     msg.classList.add('error');
     return;
   }
-  msg.classList.remove('error');
-  msg.textContent = 'Account ready! (Sign-up isn’t saved yet.)';
+  msg.textContent = 'Creating your account…';
+  const { data, error } = await supabase.auth.signUp({
+    email: email.value,
+    password: password.value,
+    options: {
+      data: { name: name.value },
+      // Where Supabase sends the user after they confirm via the email link.
+      emailRedirectTo: window.location.origin,
+    },
+  });
+  if (error) {
+    msg.textContent = error.message;
+    msg.classList.add('error');
+    return;
+  }
+  signupForm.reset();
+  if (data.session) {
+    // Email confirmation disabled — they're signed in already.
+    msg.textContent = '';
+    closeModal('signup-modal');
+  } else {
+    // Confirmation required — they'll be redirected back after clicking the link.
+    msg.textContent = 'Almost there! Check your email to confirm your account.';
+  }
+});
+
+// --- Sign out ---
+navLogoutBtn.addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  // onAuthStateChange fires SIGNED_OUT → UI updates.
+});
+
+// --- Keep the nav in sync with auth state ---
+function renderAuth(session) {
+  const user = session?.user ?? null;
+  if (user) {
+    navLoginBtn.classList.add('hidden');
+    navSignupBtn.classList.add('hidden');
+    navUser.textContent = user.user_metadata?.name || user.email;
+    navUser.classList.remove('hidden');
+    navLogoutBtn.classList.remove('hidden');
+  } else {
+    navLoginBtn.classList.remove('hidden');
+    navSignupBtn.classList.remove('hidden');
+    navUser.classList.add('hidden');
+    navLogoutBtn.classList.add('hidden');
+  }
+}
+
+// Fires once on load with the current session, then on every sign-in/sign-out
+// (including the session created from an email-confirmation redirect).
+supabase.auth.onAuthStateChange((_event, session) => {
+  renderAuth(session);
+
+  // Strip the auth tokens Supabase leaves in the URL hash after a redirect.
+  if (window.location.hash.includes('access_token')) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 });
 
 // ===== Nav tab switching =====
