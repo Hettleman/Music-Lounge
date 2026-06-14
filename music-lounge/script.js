@@ -1,5 +1,5 @@
 import * as chords from './chords.js';
-import { playNote, playStrum, setGuitarMode } from './audio.js';
+import { playNote, playStrum } from './audio.js';
 var chromaticScale = ["a", "as", "b", "c", "cs", "d", "ds", "e", "f", "fs", "g", "gs"];
 const defaultOpenNotes = {
     "1": "e",
@@ -395,23 +395,6 @@ document.querySelector('.clear-btn').addEventListener('click', function () {
 
     // Clear chord display
     chordLabelText.textContent = '';
-});
-
-// ===== Guitar selector =====
-const mlApp = document.getElementById('music-lounge-app');
-
-document.getElementById('guitar-opt-acoustic').addEventListener('click', () => {
-    setGuitarMode('acoustic');
-    mlApp.classList.remove('electric');
-    document.querySelectorAll('.guitar-opt').forEach(b => b.classList.remove('active'));
-    document.getElementById('guitar-opt-acoustic').classList.add('active');
-});
-
-document.getElementById('guitar-opt-electric').addEventListener('click', () => {
-    setGuitarMode('electric');
-    mlApp.classList.add('electric');
-    document.querySelectorAll('.guitar-opt').forEach(b => b.classList.remove('active'));
-    document.getElementById('guitar-opt-electric').classList.add('active');
 });
 
 /////// Intervals ////////////
