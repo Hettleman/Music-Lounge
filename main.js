@@ -70,6 +70,39 @@ document.getElementById('to-login').addEventListener('click', () => {
   openModal('login-modal');
 });
 
+// ===== Cloudflare Turnstile (bot / CAPTCHA protection) =====
+// Active only when VITE_TURNSTILE_SITE_KEY is set, so the forms keep working in
+// local dev and before the key is configured. When it IS set, Supabase must also
+// have CAPTCHA protection enabled (Auth → Attack Protection) using the matching
+// secret key, or every auth request will be rejected.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const captchaEnabled = !!TURNSTILE_SITE_KEY;
+const captcha = {
+  login: { widgetId: null, token: null },
+  signup: { widgetId: null, token: null },
+};
+
+// The Turnstile script (loaded in index.html) calls this once it's ready.
+window.onloadTurnstileCallback = () => {
+  if (!captchaEnabled || !window.turnstile) return;
+  for (const form of ['login', 'signup']) {
+    captcha[form].widgetId = window.turnstile.render(`#${form}-captcha`, {
+      sitekey: TURNSTILE_SITE_KEY,
+      callback: (token) => { captcha[form].token = token; },
+      'expired-callback': () => { captcha[form].token = null; },
+      'error-callback': () => { captcha[form].token = null; },
+    });
+  }
+};
+
+// Turnstile tokens are single-use — reset the widget after every submit attempt.
+function resetCaptcha(form) {
+  captcha[form].token = null;
+  if (captchaEnabled && window.turnstile && captcha[form].widgetId !== null) {
+    window.turnstile.reset(captcha[form].widgetId);
+  }
+}
+
 // --- Log in ---
 const loginForm = document.getElementById('login-form');
 loginForm.addEventListener('submit', async (e) => {
@@ -81,6 +114,11 @@ loginForm.addEventListener('submit', async (e) => {
     msg.classList.add('error');
     return;
   }
+  if (captchaEnabled && !captcha.login.token) {
+    msg.textContent = 'Please complete the “I’m human” check below.';
+    msg.classList.add('error');
+    return;
+  }
   const { email, password } = loginForm.elements;
   const loginSubmit = loginForm.querySelector('[type="submit"]');
   msg.textContent = 'Signing in…';
@@ -88,7 +126,9 @@ loginForm.addEventListener('submit', async (e) => {
   const { error } = await supabase.auth.signInWithPassword({
     email: email.value,
     password: password.value,
+    options: captchaEnabled ? { captchaToken: captcha.login.token } : undefined,
   });
+  resetCaptcha('login');
   loginSubmit.disabled = false;
   if (error) {
     msg.textContent = error.message;
@@ -118,6 +158,11 @@ signupForm.addEventListener('submit', async (e) => {
     msg.classList.add('error');
     return;
   }
+  if (captchaEnabled && !captcha.signup.token) {
+    msg.textContent = 'Please complete the “I’m human” check below.';
+    msg.classList.add('error');
+    return;
+  }
   const signupSubmit = signupForm.querySelector('[type="submit"]');
   msg.textContent = 'Creating your account…';
   signupSubmit.disabled = true;
@@ -128,8 +173,11 @@ signupForm.addEventListener('submit', async (e) => {
       data: { name: name.value },
       // Where Supabase sends the user after they confirm via the email link.
       emailRedirectTo: window.location.origin,
+      // Only included when Turnstile is configured (see captchaEnabled above).
+      ...(captchaEnabled ? { captchaToken: captcha.signup.token } : {}),
     },
   });
+  resetCaptcha('signup');
   signupSubmit.disabled = false;
   if (error) {
     msg.textContent = error.message;

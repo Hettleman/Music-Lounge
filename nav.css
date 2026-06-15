@@ -396,6 +396,13 @@ body {
   box-shadow: 0 0 0 2px rgba(128, 128, 0, 0.4), inset 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
+.auth-captcha {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+.auth-captcha:empty { display: none; }
+
 .auth-submit {
   margin-top: 6px;
   padding: 13px;

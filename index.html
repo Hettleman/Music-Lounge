@@ -9,6 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Fascinate+Inline&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Cloudflare Turnstile (bot/CAPTCHA protection). Renders explicitly from main.js
+       once the form widgets exist; onloadTurnstileCallback is defined there. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script>
 </head>
 <body>
 
@@ -471,6 +474,7 @@
           <span>Password</span>
           <input class="auth-input" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
         </label>
+        <div id="login-captcha" class="auth-captcha"></div>
         <button type="submit" class="auth-submit">Log In</button>
         <p id="login-msg" class="auth-msg"></p>
         <p class="auth-switch">New to Guitar Lounge?
@@ -502,6 +506,7 @@
           <span>Confirm Password</span>
           <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
         </label>
+        <div id="signup-captcha" class="auth-captcha"></div>
         <button type="submit" class="auth-submit">Create Account</button>
         <p class="auth-consent">By creating an account, you agree to our
           <button type="button" class="auth-link" id="to-privacy">Privacy Policy</button>.</p>
