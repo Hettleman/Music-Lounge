@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fascinate+Inline&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -272,6 +273,9 @@
   <!-- ===== Tuner App ===== -->
   <div id="tuner-app" class="app-container tuner-app hidden">
 
+    <h1 class="page-logo">Tuner</h1>
+
+    <div class="tuner-stage">
     <button id="tuner-toggle" class="tuner-toggle">Start Tuner</button>
 
     <!-- tuning preset selector (relabels the headstock + highlight targets) -->
@@ -315,12 +319,15 @@
       </div>
     </div>
 
+    </div>
+
   </div>
 
   <!-- ===== Metronome App ===== -->
   <div id="metronome-app" class="app-container metro-app hidden">
+    <h1 class="page-logo">Metronome</h1>
+    <div class="metro-stage">
     <div class="metro-wrap">
-      <h1 class="metro-title">METRONOME</h1>
 
       <div class="metro-pendulum-wrap">
         <div id="metro-pendulum" class="metro-pendulum"></div>
@@ -354,6 +361,7 @@
         <button id="metro-start" class="metro-start-btn">START</button>
         <button id="metro-tap" class="metro-tap-btn">TAP</button>
       </div>
+    </div>
     </div>
   </div>
 

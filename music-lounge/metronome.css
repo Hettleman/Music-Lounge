@@ -4,6 +4,16 @@
   background-color: #e3d1b8;
   filter: sepia(12%);
   display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Centers the metronome controls in the space below the banner */
+.metro-stage {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -17,15 +27,6 @@
   padding: 20px;
   user-select: none;
   -webkit-user-select: none;
-}
-
-/* ---- Title ---- */
-.metro-title {
-  font-family: 'Fascinate Inline', cursive;
-  font-size: 22px;
-  letter-spacing: 3px;
-  color: #7a5a2a;
-  margin: 0;
 }
 
 /* ---- Pendulum ---- */
@@ -103,7 +104,7 @@
 .metro-bpm-display:hover { color: #7a5a2a; }
 
 .metro-bpm-label {
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 11px;
   color: #a08050;
   letter-spacing: 2px;
@@ -170,7 +171,7 @@
 }
 
 .metro-sig-label {
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 11px;
   color: #a08050;
   letter-spacing: 2px;
@@ -204,7 +205,7 @@
 }
 
 .metro-start-btn {
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 18px;
   letter-spacing: 3px;
   padding: 14px 44px;
@@ -228,7 +229,7 @@
 }
 
 .metro-tap-btn {
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 14px;
   letter-spacing: 2px;
   padding: 14px 24px;

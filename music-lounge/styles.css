@@ -526,7 +526,7 @@
   color: #fff;
   border: none;
   border-radius: 20px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 12px;
   letter-spacing: 0.5px;
   cursor: pointer;
@@ -556,7 +556,7 @@
   width: 100%;
   height: 50px;
   background-color: olive;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   text-align: center;
   border-top-left-radius: 15px;
   border-top-right-radius: 15px;
@@ -579,7 +579,7 @@
   place-items: center;
   border-radius: 9px;
   font-size: 20px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   cursor: pointer;
   user-select: none;
   box-shadow: 0 3px 0 #333, 0 4px 6px rgba(0,0,0,0.3);
@@ -604,7 +604,7 @@
   place-items: center;
   border-radius: 9px;
   font-size: 30px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   cursor: pointer;
   user-select: none;
   box-shadow: 0 5px 0 #880000, 0 6px 10px rgba(0,0,0,0.35);
@@ -622,7 +622,7 @@
   top: 202px;
   left: 20px;
   color: white;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 16px;
 }
 
@@ -638,7 +638,7 @@
   place-items: center;
   border-radius: 10px;
   font-size: 38px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
 }
 
@@ -662,7 +662,7 @@
   display: grid;
   place-items: center;
   color: white;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 20px;
   border-radius: 4px;
 }
@@ -681,6 +681,7 @@
   top: 75px;
   left: 90px;
   color: white;
+  font-family: var(--ui-font);
   font-size: 30px;
 }
 
@@ -743,7 +744,7 @@
   padding: 14px 0;
   background: olive;
   border-radius: 15px 15px 0 0;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 24px;
   letter-spacing: 2px;
   color: #fff;
@@ -754,7 +755,7 @@
 .sp-app .sp-field-label {
   display: block;
   margin: 0 0 7px 2px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 13px;
   letter-spacing: 0.5px;
   color: #fff;
@@ -765,7 +766,7 @@
   width: 100%;
   margin-bottom: 18px;
   padding: 10px 12px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 15px;
   color: #3a2614;
   background: #efe7d2;
@@ -783,7 +784,7 @@
 
 .sp-app .sp-hint {
   margin-top: 16px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 11px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.8);
@@ -793,10 +794,35 @@
    TUNER PAGE
    ============================================================ */
 
+/* Shared page banner — same olive header the Fretboard/Scale pages use */
+.page-logo {
+  position: relative;
+  font-family: 'Major Mono Display';
+  color: white;
+  font-size: 60px;
+  background-color: olive;
+  text-align: center;
+  margin: 0;
+  z-index: 40;
+  flex: 0 0 auto;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  letter-spacing: 2px;
+}
+
 .tuner-app {
   background-color: #e3d1b8;
   filter: sepia(12%);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Holds the absolutely-positioned tuner UI below the banner */
+.tuner-app .tuner-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
 }
 
 /* Start / Stop button */
@@ -811,7 +837,7 @@
   color: #fff;
   border: none;
   border-radius: 22px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 14px;
   letter-spacing: 0.5px;
   cursor: pointer;
@@ -849,7 +875,7 @@
   z-index: 5;
 }
 .tuner-app .tuner-status {
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 16px;
   letter-spacing: 1.5px;
   color: #7a5a2a;
@@ -859,7 +885,7 @@
 .tuner-app .tuner-status.off { color: #a8412f; }
 
 .tuner-app .tuner-note {
-  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--ui-font);
   font-weight: 800;
   font-size: 128px;
   line-height: 1.05;
@@ -870,7 +896,7 @@
 .tuner-app .tuner-note.in { color: #3f7d3a; }
 
 .tuner-app .tuner-cents {
-  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--ui-font);
   font-weight: 700;
   font-size: 20px;
   color: #8a6a38;
@@ -919,7 +945,7 @@
   background: rgba(90, 60, 20, 0.55);
 }
 .tuner-app .tuner-sign {
-  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--ui-font);
   font-size: 34px;
   font-weight: 700;
   color: #9a7a44;
@@ -993,7 +1019,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--ui-font);
   font-weight: 700;
   font-size: 16px;
   color: #2a1a0c;
@@ -1027,7 +1053,7 @@
   gap: 4px;
 }
 .tuner-app .tuner-tuning label {
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 11px;
   letter-spacing: 1px;
   color: #5a4a2a;
@@ -1040,7 +1066,7 @@
   color: #fff;
   border: none;
   border-radius: 16px;
-  font-family: 'Fascinate Inline', cursive;
+  font-family: var(--ui-font);
   font-size: 12px;
   letter-spacing: 0.5px;
   cursor: pointer;
