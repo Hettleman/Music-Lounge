@@ -195,6 +195,24 @@ signupForm.addEventListener('submit', async (e) => {
   }
 });
 
+// --- Continue with Google (OAuth) ---
+// OAuth is a full-page redirect, so it bypasses the email/password CAPTCHA.
+// Supabase sends the user to Google, then back to our origin with a session.
+async function signInWithGoogle(btn) {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin },
+  });
+  if (error) {
+    const msg = btn.closest('form')?.querySelector('.auth-msg');
+    if (msg) { msg.textContent = error.message; msg.classList.add('error'); }
+  }
+}
+document.getElementById('login-google')
+  ?.addEventListener('click', (e) => signInWithGoogle(e.currentTarget));
+document.getElementById('signup-google')
+  ?.addEventListener('click', (e) => signInWithGoogle(e.currentTarget));
+
 // --- Sign out ---
 navLogoutBtn.addEventListener('click', async () => {
   await supabase.auth.signOut();
