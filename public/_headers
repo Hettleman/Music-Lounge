@@ -2,8 +2,24 @@
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+  X-Permitted-Cross-Domain-Policies: none
+  X-DNS-Prefetch-Control: off
   Referrer-Policy: strict-origin-when-cross-origin
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  Permissions-Policy: microphone=(self), camera=(), geolocation=(), usb=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://esm.sh https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https://nbrosowsky.github.io; connect-src 'self' https://esm.sh https://nbrosowsky.github.io https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+  Origin-Agent-Cluster: ?1
+  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), local-fonts=(), magnetometer=(), microphone=(self), midi=(), payment=(), picture-in-picture=(), publickey-credentials-create=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https://nbrosowsky.github.io; connect-src 'self' https://nbrosowsky.github.io https://challenges.cloudflare.com https://fuohbetoxjdlzgfznmyw.supabase.co wss://fuohbetoxjdlzgfznmyw.supabase.co; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; child-src https://challenges.cloudflare.com; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+
+# Long-lived caching for content-hashed build assets (safe: filenames change on every build).
+# Cuts origin load and speeds up repeat visits / traffic surges.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Never let the HTML shell or service-worker-like entry points go stale.
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Static binaries that are not content-hashed should revalidate.
+/Music-Lounge-Favicon.png
+  Cache-Control: public, max-age=86400

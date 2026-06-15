@@ -77,7 +77,7 @@ async function start() {
 
     let PitchDetector;
     try {
-        ({ PitchDetector } = await import("https://esm.sh/pitchy@4"));
+        ({ PitchDetector } = await import("pitchy"));
     } catch (e) {
         statusEl.textContent = "Couldn't load the tuner library";
         toggleBtn.disabled = false;
