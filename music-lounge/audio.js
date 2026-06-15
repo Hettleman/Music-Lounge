@@ -1,5 +1,5 @@
 // audio.js — Acoustic guitar sampler
-import * as Tone from 'https://esm.sh/tone@14.7.77';
+import * as Tone from 'tone';
 
 // Open string MIDI notes (standard tuning)
 const OPEN_STRING_MIDI = {
