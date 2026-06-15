@@ -14,18 +14,18 @@
   padding-top: 42px;
 }
 
+/* Neck/headstock transition — trapezoid that fans from the 190px headstock
+   down to the 150px fretboard, overlapping both so no background shows through */
 .ml-app .headstock-triangle {
   position: absolute;
-  width: 150px;
-  height: 30px;
+  width: 190px;
+  height: 0;
   left: 50%;
   right: 50%;
   border-left: 20px solid transparent;
   border-right: 20px solid transparent;
-  border-top: 20px solid #2f1d10;
-  /* Fill the transparent content area with fretboard wood to close the gap */
-  background-color: rgb(82, 56, 28);
-  transform: translate(-50%, -20%);
+  border-top: 24px solid rgb(82, 56, 28);
+  transform: translate(-50%, -100%);
 }
 
 /* Acoustic headstock — dark rosewood veneer */
@@ -41,24 +41,6 @@
     radial-gradient(ellipse 60% 45% at 50% 18%, rgba(120, 84, 44, 0.4) 0%, transparent 70%),
     linear-gradient(160deg, #3c2614 0%, #281a0d 45%, #341f0f 100%);
   box-shadow: 2px 1px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(150, 110, 60, 0.3);
-}
-
-/* Acoustic tuner posts — 3 per side */
-.ml-app .headstock-rectangle::after {
-  content: '';
-  position: absolute;
-  left: 24px;
-  top: 20px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #f2efe4, #b8b09a);
-  box-shadow:
-    0 28px 0 #d8d2bc,
-    0 56px 0 #d8d2bc,
-    130px 0 0 #d8d2bc,
-    130px 28px 0 #d8d2bc,
-    130px 56px 0 #d8d2bc;
 }
 
 /* Guitar body — acoustic dreadnought (natural spruce) */
