@@ -2,6 +2,12 @@
 :root {
   /* Playful but readable UI font shared across the apps */
   --ui-font: 'Fredoka', 'Trebuchet MS', sans-serif;
+  /* Page-title banner — identical size on every page; the font shrinks on
+     narrow screens but the banner div keeps the same fixed height everywhere */
+  --page-header-h: 72px;
+  /* sized so the longest title ("Fretboard Playground") fits with margin;
+     shrinks on narrow screens, banner height stays fixed */
+  --page-header-font: clamp(18px, 5.7vw, 60px);
 }
 
 *, *::before, *::after {
@@ -44,7 +50,7 @@ body {
 
 .site-title {
   font-family: 'Fascinate Inline', cursive;
-  font-size: 15px;
+  font-size: 22px;
   color: #fff;
   letter-spacing: 1.5px;
   margin-right: 8px;

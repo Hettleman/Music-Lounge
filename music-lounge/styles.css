@@ -499,17 +499,26 @@
 }
 
 
-/* ---------- LOGO ----------- */
-
-.ml-app .logo {
+/* ---------- LOGO / PAGE-TITLE BANNER -----------
+   Shared banner used on every page. Fixed height (same div size everywhere);
+   the font scales down on narrow screens via the clamp in --page-header-font. */
+.ml-app .logo,
+.page-logo,
+.pb-app .pb-logo {
   position: relative;
-  font-family: 'Major Mono Display';
-  color: white;
-  font-size: 60px;
+  height: var(--page-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-family: 'Major Mono Display', monospace;
+  color: #fff;
+  font-size: var(--page-header-font);
   background-color: olive;
   text-align: center;
-  height: auto;
-  z-index: 10;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 40;
   margin: 0;
   text-shadow: 0 2px 6px rgba(0,0,0,0.35);
   letter-spacing: 2px;
@@ -795,19 +804,7 @@
    ============================================================ */
 
 /* Shared page banner — same olive header the Fretboard/Scale pages use */
-.page-logo {
-  position: relative;
-  font-family: 'Major Mono Display';
-  color: white;
-  font-size: 60px;
-  background-color: olive;
-  text-align: center;
-  margin: 0;
-  z-index: 40;
-  flex: 0 0 auto;
-  text-shadow: 0 2px 6px rgba(0,0,0,0.35);
-  letter-spacing: 2px;
-}
+/* .page-logo / .pb-logo banner styling is shared with .ml-app .logo above */
 
 .tuner-app {
   background-color: #e3d1b8;

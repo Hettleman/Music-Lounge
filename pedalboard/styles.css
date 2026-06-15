@@ -28,14 +28,16 @@
 
 /* ================= Top bar ================= */
 
+/* The toolbar itself sits on the plain page background — only the title banner
+   above is olive (matching the header height on every other page). The pedal
+   tray gets its own little wood shelf; the MIC/FILE controls do not. */
 .pb-app #top-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 18px;
   padding: 14px 22px;
-  background: olive;
-  border-bottom: 3px solid rgba(0, 0, 0, 0.3);
+  background: transparent;
   min-height: 110px;
 }
 
@@ -46,22 +48,15 @@
   min-width: 240px;
   flex: 0 0 auto;
   z-index: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #4a3519 0%, #3a2a12 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-.pb-app .pb-logo {
-  font-size: clamp(20px, 3.5vw, 52px);
-  letter-spacing: clamp(2px, 0.4vw, 6px);
-  font-family: 'Major Mono Display', monospace;
-  font-weight: normal;
-  color: #fff;
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-  pointer-events: none;
-  margin: 0;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* .pb-logo banner dimensions/styling come from the shared rule in
+   music-lounge/styles.css (.ml-app .logo, .page-logo, .pb-app .pb-logo) */
+.pb-app .pb-logo { pointer-events: none; }
 .pb-app .pb-logo span { color: #fff; }
 
 .pb-app .input-controls { display: flex; gap: 6px; align-items: center; }
@@ -136,9 +131,14 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  justify-self: end;
   gap: 12px;
   z-index: 1;
   overflow-x: auto;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #4a3519 0%, #3a2a12 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
 .pb-app .tray-pedal {
@@ -179,7 +179,7 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 .pb-app .tray-pedal .name {
-  font-size: 8px;
+  font-size: 11px;
   font-family: var(--ui-font);
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
@@ -416,16 +416,13 @@
 
 @media (max-width: 640px) {
   .pb-app #top-bar {
-    grid-template-columns: auto auto;
+    grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-  }
-
-  .pb-app .pb-logo {
-    display: none;
   }
 
   .pb-app #pedal-tray {
     grid-column: 1 / -1;
+    justify-self: stretch;
     justify-content: flex-start;
   }
 }
