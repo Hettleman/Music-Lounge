@@ -49,10 +49,22 @@ for (const [type, def] of Object.entries(PEDAL_TYPES)) {
   thumb.addEventListener('dblclick', () => board.addPedal(type));
 
   // Touch: a tap adds the pedal (HTML5 drag-and-drop doesn't fire on touch).
-  // Gated to coarse pointers so desktop's single-click stays a no-op — desktop
-  // still adds via drag-to-board or double-click.
-  thumb.addEventListener('click', () => {
-    if (window.matchMedia('(pointer: coarse)').matches) board.addPedal(type);
+  // touchend only exists on touch devices, so desktop's mouse path is
+  // untouched. A small movement guard distinguishes a tap from a tray swipe,
+  // and preventDefault stops the synthetic click so we never double-add.
+  let touchStartX = 0, touchStartY = 0;
+  thumb.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (t) { touchStartX = t.clientX; touchStartY = t.clientY; }
+  }, { passive: true });
+  thumb.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const moved = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+    if (moved < 12) {          // a tap, not a scroll
+      e.preventDefault();
+      board.addPedal(type);
+    }
   });
 
   tray.appendChild(thumb);
