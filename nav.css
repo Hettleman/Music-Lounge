@@ -200,6 +200,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;       /* scroll when a modal is taller than the screen */
+  padding: 24px 16px;     /* keep the box off the screen edges */
 }
 
 .site-modal.hidden { display: none; }
@@ -211,6 +213,7 @@ body {
   max-width: 92vw;
   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.65);
   overflow: hidden;
+  margin: auto;           /* centers when it fits; scrolls cleanly when it doesn't */
 }
 
 .site-modal-header {
