@@ -1,7 +1,7 @@
 // tuner.js — Guitar tuner. Pitch detection via the pitchy library (loaded on demand).
 
 import { supabase } from "../supabase.js";
-import { listTunings, saveTuning, deleteTuning } from "../db.js";
+import { listTunings, saveTuning, updateTuning, deleteTuning } from "../db.js";
 
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const IN_TUNE_CENTS = 5;          // within ±5 cents counts as "in tune"
@@ -72,6 +72,7 @@ let savedTunings = [];                 // [{ id, name, notes }]
 let lastSelectedValue = "preset:standard";
 
 const tuningDeleteBtn = document.getElementById("tuner-tuning-delete");
+const tuningRenameBtn = document.getElementById("tuner-tuning-rename");
 const editor          = document.getElementById("tuner-editor");
 const editStringsEl   = document.getElementById("tuner-edit-strings");
 const editNameEl      = document.getElementById("tuner-edit-name");
@@ -86,7 +87,9 @@ function tuningFromValue(value) {
 }
 
 function updateDeleteBtn() {
-    if (tuningDeleteBtn) tuningDeleteBtn.classList.toggle("hidden", !tuningSelect.value.startsWith("saved:"));
+    const isSaved = tuningSelect.value.startsWith("saved:");
+    if (tuningDeleteBtn) tuningDeleteBtn.classList.toggle("hidden", !isSaved);
+    if (tuningRenameBtn) tuningRenameBtn.classList.toggle("hidden", !isSaved);
 }
 
 // Rebuild the dropdown: Presets group, My Tunings group (if any), then “New…”.
@@ -187,10 +190,22 @@ async function saveCustomTuning() {
         setEditMsg("Pick a valid note for each string.", true);
         return;
     }
+    // Overwrite a same-named tuning rather than stacking duplicates.
+    const existing = savedTunings.find(t => t.name.toLowerCase() === name.toLowerCase());
+    if (existing && !window.confirm(`A tuning called “${existing.name}” already exists. Overwrite it?`)) {
+        setEditMsg("Save cancelled.");
+        return;
+    }
     setEditMsg("Saving…");
     editSaveBtn.disabled = true;
     try {
-        const id = await saveTuning(name, notes);
+        let id;
+        if (existing) {
+            await updateTuning(existing.id, name, notes);
+            id = existing.id;
+        } else {
+            id = await saveTuning(name, notes);
+        }
         await refreshSavedTunings();
         lastSelectedValue = "saved:" + id;
         tuningSelect.value = lastSelectedValue;
@@ -201,6 +216,26 @@ async function saveCustomTuning() {
         setEditMsg(err.message || "Could not save the tuning.", true);
     } finally {
         editSaveBtn.disabled = false;
+    }
+}
+
+async function renameSavedTuning() {
+    if (!tuningSelect.value.startsWith("saved:")) return;
+    const id = tuningSelect.value.slice(6);
+    const entry = savedTunings.find(t => t.id === id);
+    if (!entry) return;
+    const next = window.prompt("Rename tuning to:", entry.name);
+    if (next === null) return;                      // cancelled
+    const name = next.trim();
+    if (!name || name === entry.name) return;
+    const clash = savedTunings.find(t => t.id !== id && t.name.toLowerCase() === name.toLowerCase());
+    if (clash && !window.confirm(`A tuning called “${clash.name}” already exists. Use this name anyway?`)) return;
+    try {
+        await updateTuning(id, name, entry.notes);  // keep notes, change only the name
+        lastSelectedValue = "saved:" + id;
+        await refreshSavedTunings();
+    } catch (err) {
+        window.alert(err.message || "Could not rename that tuning.");
     }
 }
 
@@ -242,6 +277,7 @@ if (tuningSelect) {
     });
 
     if (tuningDeleteBtn) tuningDeleteBtn.addEventListener("click", deleteSavedTuning);
+    if (tuningRenameBtn) tuningRenameBtn.addEventListener("click", renameSavedTuning);
     if (editSaveBtn)     editSaveBtn.addEventListener("click", saveCustomTuning);
     if (editCancelBtn)   editCancelBtn.addEventListener("click", closeEditor);
 
