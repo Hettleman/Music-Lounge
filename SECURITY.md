@@ -1,0 +1,88 @@
+# Guitar Lounge — Security Measures (source of truth)
+
+This file records every security measure in place for this site and the rules any
+future work must follow. **Keep it updated whenever a security-relevant change is made.**
+A condensed copy of this should also live in the project's chat instructions so every
+new chat is aware of it.
+
+Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Repo: Hettleman/Music-Lounge (private)
+
+---
+
+## 1. Hosting & network (Cloudflare Pages)
+
+- **Security headers** are defined in `public/_headers` and are live (scores A+ on securityheaders.com):
+  - HSTS `max-age=63072000; includeSubDomains; preload`
+  - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+  - `X-Permitted-Cross-Domain-Policies: none`, `X-DNS-Prefetch-Control: off`, `Origin-Agent-Cluster: ?1`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`
+  - Strict `Permissions-Policy` — every unused browser feature disabled; only `microphone=(self)`, `autoplay=(self)`, `fullscreen=(self)` allowed.
+  - **CSP**: `default-src 'self'`; scoped script/style/font/img/media/connect; `frame-ancestors 'none'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `upgrade-insecure-requests`.
+- **CSP specifics**: no `esm.sh` (libraries are bundled, see §5); Supabase pinned to the exact host `https://fuohbetoxjdlzgfznmyw.supabase.co` / `wss://...` (not a wildcard); Turnstile (`challenges.cloudflare.com`) allowed; instrument samples allowed from `nbrosowsky.github.io`.
+- **HTTPS enforced**: SSL/TLS encryption mode = **Full (Strict)**, **Always Use HTTPS** = On, HSTS with `preload`.
+- **DNSSEC enabled** — DS record added at Namecheap (registrar) pointing at Cloudflare DNS. Key Tag 2371, Algorithm 13 (ECDSA P-256/SHA-256), Digest Type 2 (SHA-256).
+- **Environment variables** (Cloudflare Pages, Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_TURNSTILE_SITE_KEY`. The anon key is safe to expose; security comes from RLS.
+
+> Still to enable in the Cloudflare dashboard: Bot Fight Mode, Browser Integrity Check, WAF managed ruleset.
+
+## 2. Authentication (Supabase)
+
+- Methods: email/password, Google OAuth, with **Cloudflare Turnstile CAPTCHA** on auth endpoints (primary defense against automated abuse).
+- **Redirect allow-list locked**: Site URL = `https://guitar-lounge.com`; Redirect URLs = `https://guitar-lounge.com` + `http://localhost:5173/` (local dev only — remove when development stops).
+- **Email confirmation required** before first sign-in.
+- **Password policy**: min length 8, complexity required (lowercase + uppercase + digits + symbols).
+- Anonymous sign-ins OFF; manual account linking OFF.
+- **Custom SMTP via Resend** (`smtp.resend.com`), sender `no-reply@guitar-lounge.com`; Resend domain `guitar-lounge.com` is DNS-verified.
+- Rate limits at Supabase defaults (reasonable; Turnstile is the real gate).
+- **Leaked-password protection (HaveIBeenPwned): OFF** — requires Supabase Pro plan. Enable on upgrade.
+
+## 3. Database (Supabase Postgres)
+
+- **Row Level Security is the only real access control.** The "Members Only" UI gate is cosmetic CSS only.
+- Migration `supabase/migrations/0001_saved_features.sql` defines the planned `saved_pedalboards` and `saved_tunings` tables with **RLS enabled + forced**, owner-only policies keyed on `auth.uid()`, per-user row caps (200), and payload-size limits. `anon` is revoked; only `authenticated` is granted.
+- Helper functions `set_updated_at()` and `enforce_row_cap()` have `search_path` pinned to `''`.
+- An event trigger **`ensure_rls`** (function `public.rls_auto_enable()`) auto-enables RLS on any new table created in `public`. It is SECURITY DEFINER with a pinned search_path and **EXECUTE revoked from PUBLIC/anon/authenticated**.
+- `db.js` (data-access helper) uses the anon key + RLS, stamps `user_id` from the live session, and validates/clamps inputs.
+- Supabase Security Advisor: **0 errors**; only remaining warning is leaked-password (Pro-gated).
+
+## 4. Google OAuth (Google Cloud Console)
+
+- OAuth client `guitar-lounge-web` is locked down:
+  - Authorized JavaScript origins: `https://guitar-lounge.com` only.
+  - Authorized redirect URIs: the Supabase callback only (`https://fuohbetoxjdlzgfznmyw.supabase.co/auth/v1/callback`).
+
+## 5. Repo & supply chain (GitHub)
+
+- Repo is **private**. `.env` is git-ignored and was never committed. Only the Supabase **anon** key is ever exposed client-side; the **service-role key must never appear in frontend code or the repo**.
+- **Tone.js and pitchy are bundled from npm** (no runtime `esm.sh` imports) — removes the main supply-chain risk and lets the CSP stay tight.
+- **Dependabot** enabled: dependency graph, alerts, security updates, grouped updates, malware alerts.
+- **GitHub account 2FA enabled.**
+- Enforced branch protection is NOT active (not available on a private free repo). Mitigation: work on branches and merge to `main` via PR by habit. `main` auto-deploys to Cloudflare.
+- Known Vite/esbuild advisories are **dev-server only** (production audit = 0); not chasing breaking upgrades for them.
+
+## 6. App architecture notes
+
+- All tools (fretboard, scale practice, tuner, metronome, pedalboard) run 100% client-side; microphone/audio never leaves the browser.
+- The "Members Only" gate is cosmetic. **Never place sensitive data behind it** — real protection only ever comes from Supabase RLS.
+
+---
+
+## Rules for future development (follow these when making changes)
+
+1. **New database tables** must have RLS (the `ensure_rls` trigger enables it automatically, but verify) and explicit owner-only policies keyed on `auth.uid()`. Revoke from `anon`; grant only `authenticated`. Add them as a new numbered migration in `supabase/migrations/`.
+2. **Never commit secrets.** Only the Supabase anon key may appear client-side. The service-role key, SMTP/Resend keys, and Turnstile secret must stay in dashboards/server env, never in the repo.
+3. **New SECURITY DEFINER functions** must `set search_path = ''` (or a fixed schema) and `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated`.
+4. **New external scripts, fonts, images, or API hosts** must be added explicitly to the CSP in `public/_headers`. Prefer bundling from npm over loading from a CDN at runtime.
+5. **New auth redirect targets** must be added to the Supabase redirect allow-list (Auth → URL Configuration) and the Google OAuth client if relevant. Keep both lists tight.
+6. **Keep Turnstile keys in sync**: site key in Cloudflare env (`VITE_TURNSTILE_SITE_KEY`), secret in Supabase Attack Protection. They must be enabled together or auth breaks.
+7. **Do not put sensitive data behind the cosmetic "Members Only" gate.** Gate real data with RLS.
+8. **`main` auto-deploys.** Test the build (`npm run build`) before merging to `main`.
+9. **Update this file** whenever any security measure changes.
+
+## Open / plan-gated items to revisit
+
+- Enable **leaked-password protection** when upgrading Supabase to Pro.
+- Enable **enforced branch protection** if the repo ever goes public or onto a paid plan.
+- Enable in the **Cloudflare dashboard**: Bot Fight Mode, Browser Integrity Check, WAF managed ruleset. (SSL/TLS Full (Strict) and Always Use HTTPS are done as of 2026-06-15.)
+- **Remove `http://localhost:5173/`** from the Supabase redirect URLs once local development ends.
