@@ -534,17 +534,33 @@
 }
 
 @media (max-width: 768px) {
-  /* Desktop pedalboard is a fixed, non-scrolling stage; on a phone the
-     controls + board are taller than the viewport, so allow scrolling. */
+  /* Shrink each piece so the whole pedalboard fits without scrolling. The
+     container keeps overflow auto only as a safety net, so nothing is ever
+     cut off on very short screens. */
   .app-container.pb-app { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .pb-app #app { height: auto; min-height: 100%; }
 
-  /* Stack IN → board → OUT vertically instead of squeezing them side by side. */
-  .pb-app #board-area { flex-wrap: wrap; gap: 6px; padding: 0 10px 14px; }
+  .pb-app #top-bar { min-height: 0; gap: 8px; padding: 8px 10px; }
+  .pb-app #input-section { padding: 8px 10px; gap: 6px; }
+  .pb-app .input-btn { padding: 7px 12px; font-size: 12px; }
+  .pb-app #vu-meter { width: 120px; }
+  .pb-app .meter-wrap { gap: 6px; }
+  .pb-app .pb-boards { gap: 6px; padding-top: 8px; }
+  .pb-app .pb-name-input,
+  .pb-app .pb-board-select { padding: 7px 10px; font-size: 16px; }  /* 16px avoids iOS focus-zoom */
+  .pb-app .pb-board-btn { padding: 7px 12px; }
+
+  .pb-app .tray-pedal { width: 54px; height: 68px; padding: 6px 3px; }
+  .pb-app .tray-pedal .name { font-size: 9px; }
+
+  /* Stack IN → board → OUT and keep the board compact. */
+  .pb-app #board-area { flex-wrap: wrap; gap: 4px; padding: 0 10px 12px; }
   .pb-app #signal-label-in,
   .pb-app #signal-label-out { width: 100%; text-align: center; }
-  .pb-app #pedal-board { min-height: 200px; width: 100%; }
+  .pb-app #pedal-board { min-height: 150px; width: 100%; padding: 16px; gap: 14px; }
+  .pb-app #board-hint { font-size: 14px; }
+  .pb-app .pedal { width: 120px; }
 
-  .pb-app .pb-name-input,
-  .pb-app .pb-board-select { font-size: 16px; }   /* avoid iOS focus-zoom */
+  /* Instructions button pinned to the bottom of the screen, like Privacy. */
+  .pb-app .pb-help-btn { position: fixed; }
 }
