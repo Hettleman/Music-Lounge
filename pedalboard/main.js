@@ -5,7 +5,7 @@ import { AudioEngine } from './audio/AudioEngine.js';
 import { PedalBoard } from './ui/PedalBoard.js';
 import { PEDAL_TYPES } from './ui/Pedal.js';
 import { supabase } from '../supabase.js';
-import { listPedalboards, savePedalboard, updatePedalboard, deletePedalboard } from '../db.js';
+import { listPedalboards, getPedalboard, savePedalboard, updatePedalboard, renamePedalboard, deletePedalboard } from '../db.js';
 
 const engine = new AudioEngine();
 
@@ -105,6 +105,16 @@ async function refreshBoards(selectId = '') {
   renderBoardOptions(selectId);
 }
 
+// Update the in-memory list from a row returned by an insert/update, so we
+// never re-fetch the whole list after a mutation. Keeps it sorted newest-first
+// to match the server's order().
+function upsertLocalBoard(row) {
+  const i = savedBoards.findIndex((b) => b.id === row.id);
+  if (i >= 0) savedBoards[i] = { ...savedBoards[i], ...row };
+  else savedBoards.push(row);
+  savedBoards.sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
+}
+
 saveForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = nameInput.value.trim();
@@ -124,15 +134,12 @@ saveForm.addEventListener('submit', async (e) => {
   const saveBtn = document.getElementById('pb-save-btn');
   saveBtn.disabled = true;
   try {
-    let id;
-    if (existing) {
-      await updatePedalboard(existing.id, name, board.serialize());
-      id = existing.id;
-    } else {
-      id = await savePedalboard(name, board.serialize());
-    }
+    const row = existing
+      ? await updatePedalboard(existing.id, name, board.serialize())
+      : await savePedalboard(name, board.serialize());
+    upsertLocalBoard(row);
     nameInput.value = '';
-    await refreshBoards(id);
+    renderBoardOptions(row.id);
     setBoardMsg(existing ? `Updated “${name}”.` : `Saved “${name}”.`);
   } catch (err) {
     setBoardMsg(err.message || 'Could not save the board.', true);
@@ -149,7 +156,8 @@ boardSelect.addEventListener('change', async () => {
   if (!entry) return;
   setBoardMsg(`Loading “${entry.name}”…`);
   try {
-    await board.loadBoard(entry.board);
+    const boardData = await getPedalboard(id);   // heavy payload fetched on demand
+    await board.loadBoard(boardData);
     setBoardMsg(`Loaded “${entry.name}”.`);
   } catch (err) {
     setBoardMsg(err.message || 'Could not load that board.', true);
@@ -168,8 +176,9 @@ renameBtn.addEventListener('click', async () => {
   if (clash && !window.confirm(`A board called “${clash.name}” already exists. Use this name anyway?`)) return;
   renameBtn.disabled = true;
   try {
-    await updatePedalboard(id, name, entry.board);  // keep the board, change only the name
-    await refreshBoards(id);
+    const row = await renamePedalboard(id, name);  // name only — board payload untouched
+    upsertLocalBoard(row);
+    renderBoardOptions(id);
     setBoardMsg(`Renamed to “${name}”.`);
   } catch (err) {
     setBoardMsg(err.message || 'Could not rename the board.', true);
@@ -185,7 +194,8 @@ deleteBtn.addEventListener('click', async () => {
   deleteBtn.disabled = true;
   try {
     await deletePedalboard(id);
-    await refreshBoards();
+    savedBoards = savedBoards.filter((b) => b.id !== id);
+    renderBoardOptions();
     setBoardMsg(`Deleted “${entry.name}”.`);
   } catch (err) {
     setBoardMsg(err.message || 'Could not delete that board.', true);
@@ -193,14 +203,13 @@ deleteBtn.addEventListener('click', async () => {
   }
 });
 
-// Load the signed-in user's boards now and whenever auth state changes. Signing
-// out clears the in-memory list so nothing lingers in the UI.
+// Load the signed-in user's boards whenever auth state changes. supabase-js
+// emits an INITIAL_SESSION event on startup, so this also covers the initial
+// load — no separate getSession() fetch needed (avoids a duplicate list query
+// on every page load). Signing out clears the in-memory list.
 supabase.auth.onAuthStateChange((_event, session) => {
   if (session?.user) refreshBoards();
   else { savedBoards = []; renderBoardOptions(); setBoardMsg(''); }
-});
-supabase.auth.getSession().then(({ data }) => {
-  if (data.session?.user) refreshBoards();
 });
 
 /* ---------------- input sources ---------------- */
