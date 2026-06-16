@@ -1,7 +1,0 @@
-# Guitar Lounge — security contact / responsible disclosure (RFC 9116)
-# If you find a vulnerability, please email us before disclosing publicly.
-Contact: mailto:contact@guitar-lounge.com
-Expires: 2027-06-15T00:00:00.000Z
-Preferred-Languages: en
-# Canonical URL — update the host to your production domain if it differs.
-Canonical: https://guitar-lounge.com/.well-known/security.txt
