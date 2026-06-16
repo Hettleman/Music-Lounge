@@ -122,6 +122,18 @@ export class PedalBoard {
     this.syncChain();
   }
 
+  /** Move a pedal one slot left (dir = -1) or right (dir = +1). Used by the
+   *  touch reorder buttons; no-ops at the ends of the chain. */
+  nudgePedal(pedal, dir) {
+    const i = this.pedals.indexOf(pedal);
+    if (i === -1) return;
+    const j = i + dir;
+    if (j < 0 || j >= this.pedals.length) return;
+    [this.pedals[i], this.pedals[j]] = [this.pedals[j], this.pedals[i]];
+    this.render();
+    this.syncChain();
+  }
+
   /* ---------------- drag & drop ---------------- */
 
   /** Insertion index from pointer X: count pedals whose midpoint is left of it. */
@@ -191,5 +203,25 @@ export class PedalBoard {
       this.hideMarker();
       this.boardEl.classList.remove('drag-over');
     });
+
+    // Touch-friendly reorder controls. Hidden on desktop via CSS (desktop
+    // reorders by dragging); shown only when the primary pointer is coarse,
+    // so this adds no visible UI and no behavior change on desktop.
+    const group = document.createElement('div');
+    group.className = 'pb-reorder-group';
+    const left = document.createElement('button');
+    left.type = 'button';
+    left.className = 'pb-reorder pb-reorder-left';
+    left.setAttribute('aria-label', 'Move pedal earlier in the chain');
+    left.textContent = '‹';
+    const right = document.createElement('button');
+    right.type = 'button';
+    right.className = 'pb-reorder pb-reorder-right';
+    right.setAttribute('aria-label', 'Move pedal later in the chain');
+    right.textContent = '›';
+    left.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePedal(pedal, -1); });
+    right.addEventListener('click', (e) => { e.stopPropagation(); this.nudgePedal(pedal, +1); });
+    group.append(left, right);
+    pedal.el.appendChild(group);
   }
 }

@@ -71,21 +71,29 @@ function getTouchedStringsByWidth(width) {
   return [6, 5, 4, 3, 2, 1];
 }
 
-box.addEventListener('mousedown', function (e) {
+// Drag logic is shared between mouse (desktop) and touch (mobile) via these
+// helpers, so the desktop behavior is identical — touch just feeds the same
+// functions the finger's coordinates.
+function beginDrag(clientX, clientY) {
   isDragging = true;
-  startX = e.clientX;
-  startY = e.clientY;
+  startX = clientX;
+  startY = clientY;
   startWidth = box.offsetWidth;
   startLeft = box.offsetLeft;
   startTop = box.offsetTop;
   document.body.style.userSelect = 'none';
-});
+}
 
-document.addEventListener('mousemove', function (e) {
+function endDrag() {
+  isDragging = false;
+  document.body.style.userSelect = '';
+}
+
+function moveDrag(clientX, clientY) {
   if (!isDragging) return;
 
-  const deltaX = e.clientX - startX;
-  const deltaY = e.clientY - startY;
+  const deltaX = clientX - startX;
+  const deltaY = clientY - startY;
 
   const newWidth = startWidth - deltaX;
   const newLeft = startLeft + deltaX;
@@ -154,9 +162,25 @@ document.addEventListener('mousemove', function (e) {
       updateUsersNotes(note.toLowerCase(), String(stringNumber), "capo");
     });
   }
-});
+}
 
-document.addEventListener('mouseup', function () {
-  isDragging = false;
-  document.body.style.userSelect = '';
-});
+// Mouse (desktop) — unchanged behavior, routed through the shared helpers.
+box.addEventListener('mousedown', (e) => beginDrag(e.clientX, e.clientY));
+document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+document.addEventListener('mouseup', endDrag);
+
+// Touch (mobile) — mirrors the mouse drag. preventDefault during an active
+// drag stops the page scrolling out from under the capo.
+box.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  if (t) beginDrag(t.clientX, t.clientY);
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!isDragging) return;
+  const t = e.touches[0];
+  if (!t) return;
+  e.preventDefault();
+  moveDrag(t.clientX, t.clientY);
+}, { passive: false });
+document.addEventListener('touchend', endDrag);
+document.addEventListener('touchcancel', endDrag);

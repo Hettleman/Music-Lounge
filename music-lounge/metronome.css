@@ -246,3 +246,39 @@
   background: rgba(90,60,20,0.1);
   border-color: #7a5a2a;
 }
+
+/* =====================================================================
+   MOBILE / PHONE LAYOUT — all inside media queries; desktop unchanged.
+   The controls already stack in a centered column; on a phone we shrink
+   the pendulum/BPM, let the rows wrap, and allow the column to scroll if
+   it's taller than the (short) viewport.
+   ===================================================================== */
+@media (max-width: 768px) {
+  .metro-app { overflow-y: auto; }
+  .metro-stage {
+    align-items: flex-start;          /* top-align so nothing clips when tall */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 0 24px;
+  }
+  .metro-wrap { gap: 16px; padding: 16px 12px; width: 100%; }
+
+  .metro-pendulum-wrap { height: 130px; }
+  .metro-pendulum { height: 116px; }
+
+  .metro-bpm-display { font-size: 60px; min-width: 110px; }
+
+  .metro-slider,
+  .metro-slider-labels { width: min(86vw, 300px); }
+
+  .metro-beat-dots { flex-wrap: wrap; justify-content: center; }
+  .metro-sig-row   { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .metro-btns-row  { flex-wrap: wrap; justify-content: center; }
+  .metro-start-btn { padding: 14px 36px; }
+}
+
+@media (max-width: 380px) {
+  .metro-pendulum-wrap { height: 104px; }
+  .metro-pendulum { height: 92px; }
+  .metro-bpm-display { font-size: 50px; }
+}
