@@ -629,3 +629,68 @@ body {
   text-align: center;
   margin: 12px 0 0;
 }
+
+/* =====================================================================
+   MOBILE / PHONE LAYOUT
+   Everything below lives inside max-width media queries, so desktop
+   rendering is byte-for-byte unchanged — these rules simply don't apply
+   above the breakpoint. Shared nav, auth modals, and form sizing only.
+   Per-tool mobile rules live in each tool's own stylesheet.
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* --- Nav bar: title + 5 tabs + auth no longer fit a phone width, so the
+     tab row becomes a horizontal scroll strip while auth stays pinned. --- */
+  #app-nav { padding: 0 8px; gap: 6px; }
+
+  .site-title {
+    font-size: 16px;
+    margin-right: 4px;
+    padding-right: 8px;
+    flex: 0 0 auto;
+  }
+
+  #app-nav .nav-tabs {
+    justify-content: flex-start;
+    gap: 2px;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;          /* hide the strip's scrollbar (Firefox) */
+  }
+  #app-nav .nav-tabs::-webkit-scrollbar { display: none; }   /* WebKit */
+
+  .nav-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 4px 7px 6px;
+  }
+
+  .nav-auth { gap: 6px; padding-left: 4px; flex: 0 0 auto; }
+  .nav-auth-btn { font-size: 12px; padding: 6px 11px; }
+  .nav-user { max-width: 110px; }
+  .nav-user-btn { padding: 6px 11px; }
+
+  /* --- Forms: 16px input text prevents iOS Safari from auto-zooming on
+     focus. Scoped to mobile so desktop stays at its 15px. --- */
+  .auth-input { font-size: 16px; }
+
+  /* --- Modals: a touch more breathing room and softer header on phones --- */
+  .site-modal { padding: 16px 10px; }
+  .site-modal-header { font-size: 20px; padding: 16px 22px; }
+  .auth-form { padding: 14px 20px 22px; gap: 13px; }
+  .site-modal-body { padding: 18px 20px 4px; }
+  .privacy-box { max-height: 90vh; }
+
+  /* Keep the persistent Privacy button from crowding the corner UI */
+  .privacy-fab { left: 10px; bottom: 10px; padding: 8px 13px; font-size: 12px; }
+}
+
+@media (max-width: 430px) {
+  /* Very narrow phones: drop the wordmark so the tabs get the full width. */
+  .site-title { display: none; }
+  .nav-tab { font-size: 12px; padding: 4px 6px 6px; }
+  .nav-auth-btn { font-size: 11px; padding: 6px 9px; }
+  .nav-user { max-width: 84px; }
+}
