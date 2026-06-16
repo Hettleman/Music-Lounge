@@ -5,7 +5,7 @@ import { AudioEngine } from './audio/AudioEngine.js';
 import { PedalBoard } from './ui/PedalBoard.js';
 import { PEDAL_TYPES } from './ui/Pedal.js';
 import { supabase } from '../supabase.js';
-import { listPedalboards, savePedalboard, deletePedalboard } from '../db.js';
+import { listPedalboards, savePedalboard, updatePedalboard, deletePedalboard } from '../db.js';
 
 const engine = new AudioEngine();
 
@@ -64,6 +64,7 @@ const saveForm   = document.getElementById('pb-save-form');
 const nameInput  = document.getElementById('pb-board-name');
 const loadRow    = document.getElementById('pb-load-row');
 const boardSelect = document.getElementById('pb-board-select');
+const renameBtn  = document.getElementById('pb-rename-btn');
 const deleteBtn  = document.getElementById('pb-delete-btn');
 const boardMsg   = document.getElementById('pb-board-msg');
 
@@ -92,7 +93,7 @@ function renderBoardOptions(selectId = '') {
 
   loadRow.classList.toggle('hidden', savedBoards.length === 0);
   boardSelect.value = savedBoards.some((b) => b.id === selectId) ? selectId : '';
-  deleteBtn.disabled = !boardSelect.value;
+  deleteBtn.disabled = renameBtn.disabled = !boardSelect.value;
 }
 
 async function refreshBoards(selectId = '') {
@@ -112,14 +113,27 @@ saveForm.addEventListener('submit', async (e) => {
     nameInput.focus();
     return;
   }
+  // If a board with this name already exists, offer to overwrite it instead of
+  // piling up duplicates against the 200-row cap.
+  const existing = savedBoards.find((b) => b.name.toLowerCase() === name.toLowerCase());
+  if (existing && !window.confirm(`A board called “${existing.name}” already exists. Overwrite it?`)) {
+    setBoardMsg('Save cancelled.');
+    return;
+  }
   setBoardMsg('Saving…');
   const saveBtn = document.getElementById('pb-save-btn');
   saveBtn.disabled = true;
   try {
-    const id = await savePedalboard(name, board.serialize());
+    let id;
+    if (existing) {
+      await updatePedalboard(existing.id, name, board.serialize());
+      id = existing.id;
+    } else {
+      id = await savePedalboard(name, board.serialize());
+    }
     nameInput.value = '';
     await refreshBoards(id);
-    setBoardMsg(`Saved “${name}”.`);
+    setBoardMsg(existing ? `Updated “${name}”.` : `Saved “${name}”.`);
   } catch (err) {
     setBoardMsg(err.message || 'Could not save the board.', true);
   } finally {
@@ -129,7 +143,7 @@ saveForm.addEventListener('submit', async (e) => {
 
 boardSelect.addEventListener('change', async () => {
   const id = boardSelect.value;
-  deleteBtn.disabled = !id;
+  deleteBtn.disabled = renameBtn.disabled = !id;
   if (!id) return;
   const entry = savedBoards.find((b) => b.id === id);
   if (!entry) return;
@@ -139,6 +153,27 @@ boardSelect.addEventListener('change', async () => {
     setBoardMsg(`Loaded “${entry.name}”.`);
   } catch (err) {
     setBoardMsg(err.message || 'Could not load that board.', true);
+  }
+});
+
+renameBtn.addEventListener('click', async () => {
+  const id = boardSelect.value;
+  const entry = savedBoards.find((b) => b.id === id);
+  if (!entry) return;
+  const next = window.prompt('Rename board to:', entry.name);
+  if (next === null) return;                       // cancelled
+  const name = next.trim();
+  if (!name || name === entry.name) return;
+  const clash = savedBoards.find((b) => b.id !== id && b.name.toLowerCase() === name.toLowerCase());
+  if (clash && !window.confirm(`A board called “${clash.name}” already exists. Use this name anyway?`)) return;
+  renameBtn.disabled = true;
+  try {
+    await updatePedalboard(id, name, entry.board);  // keep the board, change only the name
+    await refreshBoards(id);
+    setBoardMsg(`Renamed to “${name}”.`);
+  } catch (err) {
+    setBoardMsg(err.message || 'Could not rename the board.', true);
+    renameBtn.disabled = false;
   }
 });
 

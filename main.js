@@ -1,6 +1,7 @@
 // main.js — nav switching + app initialization
 
 import { supabase } from './supabase.js';
+import { deleteOwnAccount } from './db.js';
 
 import './nav.css';
 import './music-lounge/styles.css';
@@ -54,7 +55,7 @@ document.addEventListener('keydown', (e) => {
 // ===== Auth (login / signup) via Supabase =====
 const navLoginBtn = document.getElementById('nav-login-btn');
 const navSignupBtn = document.getElementById('nav-signup-btn');
-const navUser = document.getElementById('nav-user');
+const navAccountBtn = document.getElementById('nav-account-btn');
 const navLogoutBtn = document.getElementById('nav-logout-btn');
 
 navLoginBtn.addEventListener('click', () => openModal('login-modal'));
@@ -80,12 +81,13 @@ const captchaEnabled = !!TURNSTILE_SITE_KEY;
 const captcha = {
   login: { widgetId: null, token: null },
   signup: { widgetId: null, token: null },
+  forgot: { widgetId: null, token: null },
 };
 
 // The Turnstile script (loaded in index.html) calls this once it's ready.
 window.onloadTurnstileCallback = () => {
   if (!captchaEnabled || !window.turnstile) return;
-  for (const form of ['login', 'signup']) {
+  for (const form of ['login', 'signup', 'forgot']) {
     captcha[form].widgetId = window.turnstile.render(`#${form}-captcha`, {
       sitekey: TURNSTILE_SITE_KEY,
       callback: (token) => { captcha[form].token = token; },
@@ -213,6 +215,173 @@ document.getElementById('login-google')
 document.getElementById('signup-google')
   ?.addEventListener('click', (e) => signInWithGoogle(e.currentTarget));
 
+// --- Forgot password (request a reset link) ---
+document.getElementById('to-forgot').addEventListener('click', () => {
+  closeModal('login-modal');
+  openModal('forgot-modal');
+});
+document.getElementById('forgot-to-login').addEventListener('click', () => {
+  closeModal('forgot-modal');
+  openModal('login-modal');
+});
+
+const forgotForm = document.getElementById('forgot-form');
+forgotForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('forgot-msg');
+  msg.classList.remove('error');
+  if (!forgotForm.checkValidity()) {
+    msg.textContent = 'Please enter your email.';
+    msg.classList.add('error');
+    return;
+  }
+  if (captchaEnabled && !captcha.forgot.token) {
+    msg.textContent = 'Please complete the “I’m human” check below.';
+    msg.classList.add('error');
+    return;
+  }
+  const email = forgotForm.elements.email.value;
+  const submit = forgotForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  msg.textContent = 'Sending…';
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin,
+    ...(captchaEnabled ? { captchaToken: captcha.forgot.token } : {}),
+  });
+  resetCaptcha('forgot');
+  submit.disabled = false;
+  // Only surface actionable errors (captcha / rate limit). Otherwise show a
+  // neutral message so we never reveal whether an email has an account.
+  if (error && /captcha|rate|too many/i.test(error.message)) {
+    msg.textContent = error.message;
+    msg.classList.add('error');
+    return;
+  }
+  forgotForm.reset();
+  msg.textContent = 'If that email has an account, a reset link is on its way. Check your inbox.';
+});
+
+// --- Set a new password (after clicking the email link; PASSWORD_RECOVERY) ---
+const newpasswordForm = document.getElementById('newpassword-form');
+newpasswordForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('newpassword-msg');
+  msg.classList.remove('error');
+  const { password, confirm } = newpasswordForm.elements;
+  if (!newpasswordForm.checkValidity()) {
+    msg.textContent = 'Please enter a new password (at least 8 characters).';
+    msg.classList.add('error');
+    return;
+  }
+  if (password.value !== confirm.value) {
+    msg.textContent = 'Passwords don’t match.';
+    msg.classList.add('error');
+    return;
+  }
+  const submit = newpasswordForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  msg.textContent = 'Updating…';
+  const { error } = await supabase.auth.updateUser({ password: password.value });
+  submit.disabled = false;
+  if (error) {
+    msg.textContent = error.message;
+    msg.classList.add('error');
+    return;
+  }
+  newpasswordForm.reset();
+  msg.textContent = '';
+  closeModal('newpassword-modal');
+});
+
+// --- Account page (change name / password, delete account) ---
+navAccountBtn.addEventListener('click', async () => {
+  const { data } = await supabase.auth.getUser();
+  const user = data?.user;
+  if (!user) return;
+  document.getElementById('account-email').textContent = user.email || '';
+  document.getElementById('account-name').value = user.user_metadata?.name || '';
+  ['account-name-msg', 'account-password-msg', 'account-delete-msg'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.textContent = '';
+    el.classList.remove('error');
+  });
+  document.getElementById('account-password-form').reset();
+  openModal('account-modal');
+});
+
+const accountNameForm = document.getElementById('account-name-form');
+accountNameForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('account-name-msg');
+  msg.classList.remove('error');
+  const name = accountNameForm.elements.name.value.trim();
+  if (!name) { msg.textContent = 'Enter a name.'; msg.classList.add('error'); return; }
+  const submit = accountNameForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  msg.textContent = 'Saving…';
+  const { error } = await supabase.auth.updateUser({ data: { name } });
+  submit.disabled = false;
+  if (error) { msg.textContent = error.message; msg.classList.add('error'); return; }
+  msg.textContent = 'Saved.';
+  const { data } = await supabase.auth.getSession();
+  renderAuth(data.session);
+});
+
+const accountPasswordForm = document.getElementById('account-password-form');
+accountPasswordForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('account-password-msg');
+  msg.classList.remove('error');
+  const { current, password, confirm } = accountPasswordForm.elements;
+  if (!accountPasswordForm.checkValidity()) {
+    msg.textContent = 'Enter your current password and a new one (at least 8 characters).';
+    msg.classList.add('error');
+    return;
+  }
+  if (password.value !== confirm.value) {
+    msg.textContent = 'Passwords don’t match.';
+    msg.classList.add('error');
+    return;
+  }
+  const submit = accountPasswordForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  msg.textContent = 'Updating…';
+  // current_password is verified server-side (Supabase "Require current password
+  // when changing password"), so a hijacked/borrowed session can't change the
+  // password without knowing the existing one.
+  const { error } = await supabase.auth.updateUser({
+    password: password.value,
+    current_password: current.value,
+  });
+  submit.disabled = false;
+  if (error) { msg.textContent = error.message; msg.classList.add('error'); return; }
+  accountPasswordForm.reset();
+  msg.textContent = 'Password changed.';
+});
+
+const accountDeleteBtn = document.getElementById('account-delete-btn');
+accountDeleteBtn.addEventListener('click', async () => {
+  const msg = document.getElementById('account-delete-msg');
+  msg.classList.remove('error');
+  if (!window.confirm('Permanently delete your account and ALL saved pedalboards and tunings? This cannot be undone.')) return;
+  if (window.prompt('To confirm, type DELETE in capitals.') !== 'DELETE') {
+    msg.textContent = 'Deletion cancelled.';
+    return;
+  }
+  accountDeleteBtn.disabled = true;
+  msg.textContent = 'Deleting your account…';
+  try {
+    await deleteOwnAccount();
+    await supabase.auth.signOut();   // onAuthStateChange re-locks the UI
+    closeModal('account-modal');
+    window.alert('Your account has been deleted.');
+  } catch (err) {
+    accountDeleteBtn.disabled = false;
+    msg.textContent = err.message || 'Could not delete your account. Please email contact@guitar-lounge.com.';
+    msg.classList.add('error');
+  }
+});
+
 // --- Sign out ---
 navLogoutBtn.addEventListener('click', async () => {
   await supabase.auth.signOut();
@@ -247,13 +416,13 @@ function renderAuth(session) {
   if (user) {
     navLoginBtn.classList.add('hidden');
     navSignupBtn.classList.add('hidden');
-    navUser.textContent = user.user_metadata?.name || user.email;
-    navUser.classList.remove('hidden');
+    navAccountBtn.textContent = user.user_metadata?.name || user.email;
+    navAccountBtn.classList.remove('hidden');
     navLogoutBtn.classList.remove('hidden');
   } else {
     navLoginBtn.classList.remove('hidden');
     navSignupBtn.classList.remove('hidden');
-    navUser.classList.add('hidden');
+    navAccountBtn.classList.add('hidden');
     navLogoutBtn.classList.add('hidden');
   }
 }
@@ -261,9 +430,15 @@ function renderAuth(session) {
 // Fires once on load with the current session, then on every sign-in/sign-out
 // (including the session created from an email-confirmation redirect) and on
 // token refresh / expiry. Both the nav and the gate are re-derived every time.
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
   renderAuth(session);
   applyGate(session);
+
+  // Arriving from a password-reset email: Supabase establishes a short recovery
+  // session and fires PASSWORD_RECOVERY. Prompt for the new password.
+  if (event === 'PASSWORD_RECOVERY') {
+    openModal('newpassword-modal');
+  }
 
   // Strip the auth tokens Supabase leaves in the URL hash after a redirect.
   if (window.location.hash.includes('access_token')) {

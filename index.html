@@ -34,7 +34,7 @@
       <button id="nav-signup-btn" class="nav-auth-btn primary">Sign Up</button>
 
       <!-- Logged-in state (toggled by auth state in main.js) -->
-      <span id="nav-user" class="nav-user hidden"></span>
+      <button id="nav-account-btn" class="nav-user nav-user-btn hidden" aria-haspopup="dialog" aria-controls="account-modal"></button>
       <button id="nav-logout-btn" class="nav-auth-btn hidden">Sign Out</button>
     </div>
   </nav>
@@ -298,6 +298,8 @@
               <select id="pb-board-select" class="pb-board-select" aria-label="Load a saved board">
                 <option value="">Load saved board…</option>
               </select>
+              <button type="button" id="pb-rename-btn" class="input-btn pb-board-btn pb-del-btn"
+                      title="Rename the selected saved board" aria-label="Rename saved board" disabled>✎</button>
               <button type="button" id="pb-delete-btn" class="input-btn pb-board-btn pb-del-btn"
                       title="Delete the selected saved board" aria-label="Delete saved board" disabled>✕</button>
             </div>
@@ -347,6 +349,8 @@
       <label for="tuner-tuning-select">TUNING</label>
       <div class="tuner-tuning-controls">
         <select id="tuner-tuning-select" aria-label="Select tuning"></select>
+        <button type="button" id="tuner-tuning-rename" class="tuner-tuning-del tuner-tuning-rename hidden"
+                title="Rename this custom tuning" aria-label="Rename custom tuning">✎</button>
         <button type="button" id="tuner-tuning-delete" class="tuner-tuning-del hidden"
                 title="Delete this custom tuning" aria-label="Delete custom tuning">✕</button>
       </div>
@@ -521,6 +525,9 @@
           Continue with Google
         </button>
         <p id="login-msg" class="auth-msg"></p>
+        <p class="auth-switch">Forgot your password?
+          <button type="button" class="auth-link" id="to-forgot">Reset it</button>
+        </p>
         <p class="auth-switch">New to Guitar Lounge?
           <button type="button" class="auth-link" id="to-signup">Create an account</button>
         </p>
@@ -567,6 +574,92 @@
     </div>
   </div>
 
+  <!-- ===== Forgot Password ===== -->
+  <div id="forgot-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="forgot-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">RESET PASSWORD</div>
+      <form id="forgot-form" class="auth-form" method="post" novalidate>
+        <p class="auth-consent">Enter your account email and we&rsquo;ll send you a link to set a new password.</p>
+        <label class="auth-field">
+          <span>Email</span>
+          <input class="auth-input" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <div id="forgot-captcha" class="auth-captcha"></div>
+        <button type="submit" class="auth-submit">Send reset link</button>
+        <p id="forgot-msg" class="auth-msg"></p>
+        <p class="auth-switch">Remembered it?
+          <button type="button" class="auth-link" id="forgot-to-login">Back to log in</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Set New Password (landing target of the email reset link) ===== -->
+  <div id="newpassword-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="newpassword-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">SET A NEW PASSWORD</div>
+      <form id="newpassword-form" class="auth-form" method="post" novalidate>
+        <p class="auth-consent">Choose a new password for your account.</p>
+        <label class="auth-field">
+          <span>New password</span>
+          <input class="auth-input" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="auth-field">
+          <span>Confirm new password</span>
+          <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
+        </label>
+        <button type="submit" class="auth-submit">Update password</button>
+        <p id="newpassword-msg" class="auth-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Account ===== -->
+  <div id="account-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="account-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">YOUR ACCOUNT</div>
+      <div class="auth-form">
+        <p class="account-identity">Signed in as <strong id="account-email"></strong></p>
+
+        <form id="account-name-form" class="account-section" novalidate>
+          <label class="auth-field">
+            <span>Display name</span>
+            <input class="auth-input" id="account-name" type="text" name="name" placeholder="Your name" autocomplete="name" maxlength="120">
+          </label>
+          <button type="submit" class="auth-submit">Save name</button>
+          <p id="account-name-msg" class="auth-msg"></p>
+        </form>
+
+        <form id="account-password-form" class="account-section" novalidate>
+          <label class="auth-field">
+            <span>Current password</span>
+            <input class="auth-input" type="password" name="current" placeholder="Your current password" autocomplete="current-password" required>
+          </label>
+          <label class="auth-field">
+            <span>New password</span>
+            <input class="auth-input" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label class="auth-field">
+            <span>Confirm new password</span>
+            <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
+          </label>
+          <button type="submit" class="auth-submit">Change password</button>
+          <p id="account-password-msg" class="auth-msg"></p>
+        </form>
+
+        <div class="account-danger">
+          <div class="account-danger-title">Danger zone</div>
+          <p class="account-danger-text">Deleting your account permanently removes your profile and every saved pedalboard and tuning. This can&rsquo;t be undone.</p>
+          <button type="button" id="account-delete-btn" class="auth-danger">Delete my account</button>
+          <p id="account-delete-msg" class="auth-msg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== Privacy: persistent button (bottom-left, every page) ===== -->
   <button id="privacy-btn" class="privacy-fab" aria-haspopup="dialog" aria-controls="privacy-modal">Privacy</button>
 
@@ -575,7 +668,7 @@
     <div class="site-modal-box privacy-box">
       <div id="privacy-modal-header" class="site-modal-header">PRIVACY POLICY</div>
       <div class="site-modal-body privacy-body">
-        <p class="privacy-meta">Last updated: June 14, 2026</p>
+        <p class="privacy-meta">Last updated: June 15, 2026</p>
 
         <p>This Privacy Policy explains how Guitar Lounge (&ldquo;we,&rdquo; &ldquo;us&rdquo;) handles
         information when you use this website. By using the site or creating an account, you agree
@@ -595,6 +688,9 @@
           Passwords are stored by Supabase in hashed form; we never see or store your raw password.</li>
           <li><strong>Session data</strong> — once you log in, a login token is stored in your
           browser so you stay signed in. It is removed when you sign out.</li>
+          <li><strong>Content you save</strong> — if you save a pedalboard or a custom tuning, that
+          content (its name and settings) is stored with your account so you can load it later. It is
+          visible only to you, and is deleted when you delete it or close your account.</li>
         </ul>
         <p>If you never create an account, we do not collect personal information about you through
         the site.</p>
@@ -615,7 +711,8 @@
         <p>We rely on a few third-party services to run the site. They process data on our behalf or
         deliver content to your browser:</p>
         <ul>
-          <li><strong>Supabase</strong> — account authentication and storage of your account details.</li>
+          <li><strong>Supabase</strong> — account authentication and storage of your account details
+          and the pedalboards and tunings you save.</li>
           <li><strong>Cloudflare</strong> — website hosting and delivery.</li>
           <li><strong>Google Fonts</strong> — web fonts; <strong>GitHub Pages</strong> —
           instrument samples loaded by the music tools. When your browser requests these files, the
@@ -627,9 +724,11 @@
         keep you logged in, as described above.</p>
 
         <h3>Keeping and deleting your data</h3>
-        <p>We keep your account details for as long as your account exists. You can ask us to delete
-        your account and associated personal data at any time by emailing
-        <strong>contact@guitar-lounge.com</strong>, and we will remove it.</p>
+        <p>We keep your account details for as long as your account exists. You can delete your
+        account yourself at any time from the <strong>Account</strong> page (click your name in the
+        top bar) &mdash; this permanently removes your profile and every pedalboard and tuning you
+        saved. You can also email <strong>contact@guitar-lounge.com</strong> and we will remove it for
+        you.</p>
 
         <h3>Children</h3>
         <p>This site is not directed to children under 13, and we do not knowingly collect personal

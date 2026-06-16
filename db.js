@@ -71,22 +71,45 @@ export async function listTunings() {
   return data ?? [];
 }
 
-export async function saveTuning(name, notes) {
-  const user_id = await requireUserId();
+function cleanNotes(notes) {
   if (!Array.isArray(notes) || notes.length < 1 || notes.length > 12) {
     throw new Error('A tuning needs 1–12 notes.');
   }
-  const clean = notes.map((n) => String(n).trim().slice(0, 8));
+  return notes.map((n) => String(n).trim().slice(0, 8));
+}
+
+export async function saveTuning(name, notes) {
+  const user_id = await requireUserId();
   const { data, error } = await supabase
     .from('saved_tunings')
-    .insert({ user_id, name: cleanName(name), notes: clean })
+    .insert({ user_id, name: cleanName(name), notes: cleanNotes(notes) })
     .select('id')
     .single();
   if (error) throw error;
   return data.id;
 }
 
+export async function updateTuning(id, name, notes) {
+  const { error } = await supabase
+    .from('saved_tunings')
+    .update({ name: cleanName(name), notes: cleanNotes(notes) })
+    .eq('id', id); // RLS still restricts this to the owner's row
+  if (error) throw error;
+}
+
 export async function deleteTuning(id) {
   const { error } = await supabase.from('saved_tunings').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ---------------- Account ----------------
+
+// Permanently delete the signed-in user's own account. Runs the RLS-safe
+// SECURITY DEFINER function from supabase/migrations/0002_account_deletion.sql,
+// which deletes only auth.uid()'s row (cascading to their saved data). No
+// service-role key is ever exposed client-side.
+export async function deleteOwnAccount() {
+  await requireUserId();
+  const { error } = await supabase.rpc('delete_own_account');
   if (error) throw error;
 }
