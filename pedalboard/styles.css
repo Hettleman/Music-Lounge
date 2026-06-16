@@ -496,3 +496,55 @@
   color: rgba(255, 255, 255, 0.78);
 }
 .pb-app .pb-board-msg.error { color: #ffb4a8; }
+
+/* =====================================================================
+   MOBILE / PHONE LAYOUT + TOUCH
+   Layout rules live in max-width media queries; touch-action has no effect
+   on mouse input. The reorder buttons show only when the primary pointer is
+   coarse (phones/tablets), so desktop is unchanged and keeps drag-to-reorder.
+   ===================================================================== */
+
+/* Knobs already adjust via Pointer Events (KnobControl.js). touch-action:none
+   lets a vertical finger-drag turn the knob instead of scrolling the page.
+   No effect on a mouse, so desktop behavior is identical. */
+.pb-app .knob canvas { touch-action: none; }
+
+/* Touch reorder controls (added by PedalBoard.js) — hidden by default;
+   on desktop pedals are reordered by dragging, so these never show there. */
+.pb-app .pb-reorder-group { display: none; }
+
+@media (pointer: coarse) {
+  .pb-app .pb-reorder-group { display: flex; gap: 14px; margin-top: 2px; }
+  .pb-app .pb-reorder {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 17px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pb-app .pb-reorder:active { background: rgba(0, 0, 0, 0.62); }
+  .pb-app .pb-reorder:disabled { opacity: 0.3; }
+}
+
+@media (max-width: 768px) {
+  /* Desktop pedalboard is a fixed, non-scrolling stage; on a phone the
+     controls + board are taller than the viewport, so allow scrolling. */
+  .app-container.pb-app { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .pb-app #app { height: auto; min-height: 100%; }
+
+  /* Stack IN → board → OUT vertically instead of squeezing them side by side. */
+  .pb-app #board-area { flex-wrap: wrap; gap: 6px; padding: 0 10px 14px; }
+  .pb-app #signal-label-in,
+  .pb-app #signal-label-out { width: 100%; text-align: center; }
+  .pb-app #pedal-board { min-height: 200px; width: 100%; }
+
+  .pb-app .pb-name-input,
+  .pb-app .pb-board-select { font-size: 16px; }   /* avoid iOS focus-zoom */
+}

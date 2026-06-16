@@ -1178,3 +1178,83 @@
   .tuner-app .tuner-tuning { top: 64px; left: 50%; transform: translateX(-50%); align-items: center; }
   .tuner-app .tuner-editor { left: 50%; transform: translateX(-50%); top: 104px; }
 }
+
+/* =====================================================================
+   MOBILE / PHONE LAYOUT — fretboard, scale practice, tuner.
+   All inside max-width media queries, so desktop rendering is unchanged.
+   The guitar is a fixed-pixel drawing; on a phone we scale it to fit the
+   width and let the tool scroll, with the side panels moved below it.
+   NOTE: the scale() factors are the main thing to fine-tune on a real
+   device — nudge them per breakpoint if the guitar looks too big/small.
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* Desktop is a fixed, non-scrolling stage; on a phone the guitar plus its
+     panels are taller than the viewport, so allow vertical scrolling. */
+  .app-container.ml-app,
+  .app-container.sp-app {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Scale the whole guitar to fit screen width (origin keeps it centered).
+     The explicit height reserves layout space for the scaled drawing so the
+     panels below don't overlap it. */
+  .ml-app .whole-guitar,
+  .sp-app .whole-guitar {
+    transform: scale(0.72);
+    transform-origin: top center;
+    height: 640px;
+  }
+
+  /* Fretboard tool: move the CHORD/notes panel and CLEAR below the guitar.
+     The panel's internals are absolutely positioned inside its own 250x450
+     box, so re-centering the box as a normal-flow block keeps them intact. */
+  .ml-app .Display {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0 auto 20px;
+  }
+  .ml-app .clear-btn {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin: 0 auto 26px;
+  }
+  .ml-app .clear-btn:active { transform: translateY(2px); }
+
+  /* Capo: allow touch-drag without the page scrolling under it (capo.js
+     adds the touch handlers; this stops the browser claiming the gesture). */
+  .ml-app #capo { touch-action: none; }
+
+  /* Scale Practice: move the SCALE control panel below the guitar. */
+  .sp-app .sp-panel {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(90vw, 320px);
+    margin: 0 auto 26px;
+  }
+  .sp-select { font-size: 16px; }   /* avoid iOS focus-zoom */
+
+  /* ===== Tuner ===== */
+  .tuner-app .tuner-note   { font-size: 84px; }   /* 128px is too tall for a phone */
+  .tuner-app .tuner-status { font-size: 14px; }
+  .tuner-app .tuner-meter  { height: 110px; top: 42%; }
+  .tuner-app .tuner-sign   { font-size: 26px; padding: 0 8px; }
+  .tuner-app .tuner-editor-name input,
+  .tuner-app .tuner-edit-note { font-size: 16px; }   /* avoid iOS focus-zoom */
+}
+
+@media (max-width: 480px) {
+  .ml-app .whole-guitar,
+  .sp-app .whole-guitar { transform: scale(0.6); height: 540px; }
+  .tuner-app .tuner-note { font-size: 68px; }
+}
+
+@media (max-width: 360px) {
+  .ml-app .whole-guitar,
+  .sp-app .whole-guitar { transform: scale(0.52); height: 470px; }
+}
