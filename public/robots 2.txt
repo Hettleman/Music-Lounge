@@ -1,6 +1,0 @@
-# Guitar Lounge — public marketing/tools site.
-# Everything here is client-side and public; nothing sensitive to hide from crawlers.
-User-agent: *
-Allow: /
-
-# There is no server-side admin area or API on this origin (auth is handled by Supabase).
