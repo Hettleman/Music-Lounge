@@ -668,7 +668,7 @@
     <div class="site-modal-box privacy-box">
       <div id="privacy-modal-header" class="site-modal-header">PRIVACY POLICY</div>
       <div class="site-modal-body privacy-body">
-        <p class="privacy-meta">Last updated: June 15, 2026</p>
+        <p class="privacy-meta">Last updated: June 16, 2026</p>
 
         <p>This Privacy Policy explains how Guitar Lounge (&ldquo;we,&rdquo; &ldquo;us&rdquo;) handles
         information when you use this website. By using the site or creating an account, you agree
@@ -713,15 +713,23 @@
         <ul>
           <li><strong>Supabase</strong> — account authentication and storage of your account details
           and the pedalboards and tunings you save.</li>
-          <li><strong>Cloudflare</strong> — website hosting and delivery.</li>
+          <li><strong>Cloudflare</strong> — website hosting, content delivery, and privacy-friendly
+          traffic analytics (see &ldquo;Analytics&rdquo; below).</li>
           <li><strong>Google Fonts</strong> — web fonts; <strong>GitHub Pages</strong> —
           instrument samples loaded by the music tools. When your browser requests these files, the
           provider may receive your IP address as part of the normal web request.</li>
         </ul>
 
+        <h3>Analytics</h3>
+        <p>We use <strong>Cloudflare Web Analytics</strong> to understand aggregate traffic — such as
+        how many people visit, which tools are popular, and overall page performance.
+        <strong>It is privacy-first: it sets no cookies, does not fingerprint your device, does not
+        track you across other websites, and does not collect personal information.</strong> The data
+        is only ever viewed in aggregate and is not used to identify or profile you.</p>
+
         <h3>Cookies and local storage</h3>
         <p>We do not use advertising or tracking cookies. We use only the browser storage needed to
-        keep you logged in, as described above.</p>
+        keep you logged in, as described above. Our traffic analytics (above) is cookieless.</p>
 
         <h3>Keeping and deleting your data</h3>
         <p>We keep your account details for as long as your account exists. You can delete your
@@ -753,5 +761,13 @@
   </div>
 
   <script type="module" src="/main.js"></script>
+
+  <!-- Cloudflare Web Analytics — cookieless, privacy-first (no cookies, no
+       cross-site tracking, no personal data). The token below is NOT a secret;
+       it's a public site identifier. Host is allow-listed in public/_headers
+       (script-src static.cloudflareinsights.com; connect-src cloudflareinsights.com).
+       Token = the site tag from Cloudflare → Web Analytics (public, not a secret). -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "86f25d80622b4389af8f22e76a2a3c2f"}'></script>
 </body>
 </html>
