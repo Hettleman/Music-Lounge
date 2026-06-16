@@ -48,6 +48,13 @@ for (const [type, def] of Object.entries(PEDAL_TYPES)) {
 
   thumb.addEventListener('dblclick', () => board.addPedal(type));
 
+  // Touch: a tap adds the pedal (HTML5 drag-and-drop doesn't fire on touch).
+  // Gated to coarse pointers so desktop's single-click stays a no-op — desktop
+  // still adds via drag-to-board or double-click.
+  thumb.addEventListener('click', () => {
+    if (window.matchMedia('(pointer: coarse)').matches) board.addPedal(type);
+  });
+
   tray.appendChild(thumb);
 }
 
