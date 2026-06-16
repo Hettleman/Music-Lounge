@@ -55,7 +55,7 @@ Priorities: 🔴 do first · 🟠 important · 🟢 nice-to-have / scale.
 - [ ] 🟠 **Verify the security headers are live** after deploy: run your URL through
   https://securityheaders.com — you should score A/A+. (`public/_headers` is the source.)
 - [ ] 🟠 **Bot Fight Mode = On** and **Browser Integrity Check = On** (free tier).
-- [ ] 🟠 Enable **DNSSEC** for the domain (DNS → Settings).
+- [x] 🟠 Enable **DNSSEC** for the domain (DNS → Settings). ✅ Done — DS record (key tag 2371, alg 13, digest type 2) published to the .com registry and the full chain is validating (`AD:true`). Verified 2026-06-15.
 - [ ] 🟢 Turn on the free **WAF Managed Ruleset** / Security Level = Medium+.
 - [ ] 🟢 After you've confirmed HTTPS works everywhere for a while, submit the domain
   at https://hstspreload.org (the header already declares `preload`). Note: hard to

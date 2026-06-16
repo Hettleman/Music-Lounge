@@ -13,7 +13,7 @@
  *    pointer's X position relative to each pedal's horizontal midpoint, and
  *    a glowing marker shows where the pedal will land.
  */
-import { Pedal } from './Pedal.js';
+import { Pedal, PEDAL_TYPES } from './Pedal.js';
 
 export class PedalBoard {
   /**
@@ -73,6 +73,42 @@ export class PedalBoard {
     this.syncChain();
     // free the worklet node — disconnect and let GC reclaim the processor
     try { pedal.node.disconnect(); } catch (_) {}
+  }
+
+  /* ---------------- save / restore ---------------- */
+
+  /**
+   * Serialize the whole board (ordered pedals + their settings) into a small,
+   * plain JSON object suitable for storing in saved_pedalboards.board. Versioned
+   * so the loader can stay backward-compatible if the shape ever changes.
+   */
+  serialize() {
+    return { version: 1, pedals: this.pedals.map((p) => p.serialize()) };
+  }
+
+  /** Remove every pedal from the board (and free its worklet node). */
+  clear() {
+    for (const p of [...this.pedals]) this.removePedal(p);
+  }
+
+  /**
+   * Rebuild the board from a saved snapshot. Hardened against bad input:
+   *   - accepts either {pedals:[…]} or a bare array;
+   *   - silently skips anything that isn't a recognized PEDAL_TYPES key, so a
+   *     tampered or outdated payload can never instantiate an unknown node;
+   *   - per-pedal knob values are clamped on restore (see Pedal.applyState).
+   */
+  async loadBoard(data) {
+    const list = Array.isArray(data?.pedals) ? data.pedals
+      : Array.isArray(data) ? data : [];
+    this.clear();
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      if (!Object.prototype.hasOwnProperty.call(PEDAL_TYPES, item.type)) continue;
+      const pedal = await this.addPedal(item.type);
+      pedal.applyState(item);
+    }
+    this.syncChain();
   }
 
   movePedal(pedal, toIndex) {

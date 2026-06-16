@@ -426,3 +426,73 @@
     justify-content: flex-start;
   }
 }
+
+/* ---------------- Save / load boards ---------------- */
+.pb-app .pb-boards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pb-app .pb-board-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pb-app .pb-board-row.hidden { display: none; }
+
+.pb-app .pb-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+}
+.pb-app .pb-name-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+.pb-app .pb-name-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.pb-app .pb-board-btn {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.pb-app .pb-board-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pb-app .pb-board-select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.pb-app .pb-del-btn { padding: 9px 13px; }
+
+.pb-app .pb-board-msg {
+  min-height: 15px;
+  font-size: 12px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.78);
+}
+.pb-app .pb-board-msg.error { color: #ffb4a8; }

@@ -1,5 +1,8 @@
 // tuner.js — Guitar tuner. Pitch detection via the pitchy library (loaded on demand).
 
+import { supabase } from "../supabase.js";
+import { listTunings, saveTuning, deleteTuning } from "../db.js";
+
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const IN_TUNE_CENTS = 5;          // within ±5 cents counts as "in tune"
 const CLARITY_THRESHOLD = 0.92;   // pitchy clarity needed to trust a reading
@@ -44,24 +47,221 @@ function applyTuning(tuning) {
     currentTuning = tuning;
     pegs.forEach((peg, i) => {
         const label = tuning.notes[i];
+        if (label == null) return;           // guard against short/odd saved data
         const span = peg.querySelector("span");
-        if (span) span.textContent = label;
-        peg.dataset.pc = String(PITCH_CLASS[label]);
+        if (span) span.textContent = label;  // textContent → user data stays inert
+        peg.dataset.pc = String(PITCH_CLASS[label] ?? "");
         peg.classList.remove("active");
     });
 }
 
-if (tuningSelect) {
+// ---------------- Custom / saved tunings ----------------
+// Per-user, persisted through Supabase Row Level Security (db.js +
+// supabase/migrations/0001_saved_features.sql). The dropdown lives behind the
+// members-only gate, but RLS is the real boundary: every read/write is scoped to
+// auth.uid(), so no one can see or change another user's tunings. Saved names
+// and notes are only ever written to the DOM via textContent.
+
+// Notes offered in the editor. Every entry is a valid PITCH_CLASS key, so this
+// fixed allow-list doubles as the client-side validation for saved tunings.
+const EDITOR_NOTES = ["C", "C♯", "D♭", "D", "D♯", "E♭", "E", "F", "F♯", "G♭", "G", "G♯", "A♭", "A", "A♯", "B♭", "B"];
+const STRING_LABELS = ["6 (low)", "5", "4", "3", "2", "1 (high)"];
+const STRING_COUNT = 6;
+
+let savedTunings = [];                 // [{ id, name, notes }]
+let lastSelectedValue = "preset:standard";
+
+const tuningDeleteBtn = document.getElementById("tuner-tuning-delete");
+const editor          = document.getElementById("tuner-editor");
+const editStringsEl   = document.getElementById("tuner-edit-strings");
+const editNameEl      = document.getElementById("tuner-edit-name");
+const editMsgEl       = document.getElementById("tuner-edit-msg");
+const editSaveBtn     = document.getElementById("tuner-edit-save");
+const editCancelBtn   = document.getElementById("tuner-edit-cancel");
+
+function tuningFromValue(value) {
+    if (value.startsWith("preset:")) return TUNINGS.find(t => t.id === value.slice(7)) || null;
+    if (value.startsWith("saved:"))  return savedTunings.find(t => t.id === value.slice(6)) || null;
+    return null;
+}
+
+function updateDeleteBtn() {
+    if (tuningDeleteBtn) tuningDeleteBtn.classList.toggle("hidden", !tuningSelect.value.startsWith("saved:"));
+}
+
+// Rebuild the dropdown: Presets group, My Tunings group (if any), then “New…”.
+function populateSelect() {
+    tuningSelect.textContent = "";
+
+    const presetGroup = document.createElement("optgroup");
+    presetGroup.label = "Presets";
     TUNINGS.forEach(t => {
         const opt = document.createElement("option");
-        opt.value = t.id;
+        opt.value = "preset:" + t.id;
         opt.textContent = t.name;
-        tuningSelect.appendChild(opt);
+        presetGroup.appendChild(opt);
     });
-    tuningSelect.addEventListener("change", () => {
-        applyTuning(TUNINGS.find(t => t.id === tuningSelect.value) || TUNINGS[0]);
+    tuningSelect.appendChild(presetGroup);
+
+    if (savedTunings.length) {
+        const savedGroup = document.createElement("optgroup");
+        savedGroup.label = "My Tunings";
+        savedTunings.forEach(t => {
+            const opt = document.createElement("option");
+            opt.value = "saved:" + t.id;
+            opt.textContent = t.name;   // user text → textContent (XSS-safe)
+            savedGroup.appendChild(opt);
+        });
+        tuningSelect.appendChild(savedGroup);
+    }
+
+    const newOpt = document.createElement("option");
+    newOpt.value = "__new__";
+    newOpt.textContent = "＋ New custom tuning…";
+    tuningSelect.appendChild(newOpt);
+
+    const exists = [...tuningSelect.options].some(o => o.value === lastSelectedValue);
+    if (!exists) lastSelectedValue = "preset:standard";
+    tuningSelect.value = lastSelectedValue;
+    updateDeleteBtn();
+}
+
+// Build the six string note-pickers once.
+function buildEditorStrings() {
+    editStringsEl.textContent = "";
+    for (let i = 0; i < STRING_COUNT; i++) {
+        const row = document.createElement("label");
+        row.className = "tuner-edit-string";
+        const lab = document.createElement("span");
+        lab.textContent = STRING_LABELS[i];
+        const sel = document.createElement("select");
+        sel.className = "tuner-edit-note";
+        sel.dataset.index = String(i);
+        sel.setAttribute("aria-label", "String " + STRING_LABELS[i] + " note");
+        EDITOR_NOTES.forEach(n => {
+            const o = document.createElement("option");
+            o.value = n;
+            o.textContent = n;
+            sel.appendChild(o);
+        });
+        row.append(lab, sel);
+        editStringsEl.appendChild(row);
+    }
+}
+
+function setEditMsg(text, isError = false) {
+    editMsgEl.textContent = text;
+    editMsgEl.classList.toggle("error", isError);
+}
+
+function openEditor() {
+    const base = tuningFromValue(lastSelectedValue) || TUNINGS[0];
+    editStringsEl.querySelectorAll(".tuner-edit-note").forEach((sel, i) => {
+        const note = base.notes[i];
+        sel.value = EDITOR_NOTES.includes(note) ? note : "E";
     });
+    editNameEl.value = "";
+    setEditMsg("");
+    editor.classList.remove("hidden");
+    editNameEl.focus();
+}
+
+function closeEditor() {
+    editor.classList.add("hidden");
+    setEditMsg("");
+}
+
+async function refreshSavedTunings() {
+    try { savedTunings = await listTunings(); }
+    catch { savedTunings = []; }
+    populateSelect();
+}
+
+async function saveCustomTuning() {
+    const name = editNameEl.value.trim();
+    if (!name) { setEditMsg("Name your tuning first.", true); editNameEl.focus(); return; }
+    const notes = [...editStringsEl.querySelectorAll(".tuner-edit-note")].map(s => s.value);
+    // Defense in depth: every note must be in the allow-list (the DB also caps
+    // count and size). Guards against a tampered <option> sneaking bad data in.
+    if (notes.length !== STRING_COUNT || !notes.every(n => EDITOR_NOTES.includes(n))) {
+        setEditMsg("Pick a valid note for each string.", true);
+        return;
+    }
+    setEditMsg("Saving…");
+    editSaveBtn.disabled = true;
+    try {
+        const id = await saveTuning(name, notes);
+        await refreshSavedTunings();
+        lastSelectedValue = "saved:" + id;
+        tuningSelect.value = lastSelectedValue;
+        applyTuning({ name, notes });
+        updateDeleteBtn();
+        closeEditor();
+    } catch (err) {
+        setEditMsg(err.message || "Could not save the tuning.", true);
+    } finally {
+        editSaveBtn.disabled = false;
+    }
+}
+
+async function deleteSavedTuning() {
+    if (!tuningSelect.value.startsWith("saved:")) return;
+    const id = tuningSelect.value.slice(6);
+    const entry = savedTunings.find(t => t.id === id);
+    if (!entry) return;
+    if (!window.confirm(`Delete custom tuning “${entry.name}”?`)) return;
+    try {
+        await deleteTuning(id);
+        lastSelectedValue = "preset:standard";
+        await refreshSavedTunings();
+        applyTuning(TUNINGS[0]);
+    } catch (err) {
+        window.alert(err.message || "Could not delete that tuning.");
+    }
+}
+
+if (tuningSelect) {
+    buildEditorStrings();
+    populateSelect();
     applyTuning(TUNINGS[0]);   // default: Standard
+
+    tuningSelect.addEventListener("change", () => {
+        const value = tuningSelect.value;
+        if (value === "__new__") {
+            openEditor();
+            tuningSelect.value = lastSelectedValue;   // don't leave the box on “New…”
+            updateDeleteBtn();
+            return;
+        }
+        const tuning = tuningFromValue(value);
+        if (tuning) {
+            lastSelectedValue = value;
+            applyTuning(tuning);
+        }
+        updateDeleteBtn();
+    });
+
+    if (tuningDeleteBtn) tuningDeleteBtn.addEventListener("click", deleteSavedTuning);
+    if (editSaveBtn)     editSaveBtn.addEventListener("click", saveCustomTuning);
+    if (editCancelBtn)   editCancelBtn.addEventListener("click", closeEditor);
+
+    // Load the signed-in user's tunings now and on every auth change.
+    supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+            refreshSavedTunings();
+        } else {
+            savedTunings = [];
+            if (lastSelectedValue.startsWith("saved:")) {
+                lastSelectedValue = "preset:standard";
+                applyTuning(TUNINGS[0]);
+            }
+            populateSelect();
+            closeEditor();
+        }
+    });
+    supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) refreshSavedTunings();
+    });
 }
 
 let audioCtx = null, analyser = null, detector = null, buffer = null, stream = null;
