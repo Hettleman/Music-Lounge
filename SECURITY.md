@@ -21,7 +21,7 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
   - **CSP**: `default-src 'self'`; scoped script/style/font/img/media/connect; `frame-ancestors 'none'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `upgrade-insecure-requests`.
 - **CSP specifics**: no `esm.sh` (libraries are bundled, see §5); Supabase pinned to the exact host `https://fuohbetoxjdlzgfznmyw.supabase.co` / `wss://...` (not a wildcard); Turnstile (`challenges.cloudflare.com`) allowed; instrument samples allowed from `nbrosowsky.github.io`.
 - **HTTPS enforced**: SSL/TLS encryption mode = **Full (Strict)**, **Always Use HTTPS** = On, HSTS with `preload`.
-- **DNSSEC enabled** — DS record added at Namecheap (registrar) pointing at Cloudflare DNS. Key Tag 2371, Algorithm 13 (ECDSA P-256/SHA-256), Digest Type 2 (SHA-256).
+- **DNSSEC enabled & validating** — DS record added at Namecheap (registrar) pointing at Cloudflare DNS. Key Tag 2371, Algorithm 13 (ECDSA P-256/SHA-256), Digest Type 2 (SHA-256). Verified live at the .com registry with full chain of trust validating (`AD:true`) as of 2026-06-15.
 - **Environment variables** (Cloudflare Pages, Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_TURNSTILE_SITE_KEY`. The anon key is safe to expose; security comes from RLS.
 
 > Still to enable in the Cloudflare dashboard: Bot Fight Mode, Browser Integrity Check, WAF managed ruleset.
@@ -40,7 +40,9 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
 ## 3. Database (Supabase Postgres)
 
 - **Row Level Security is the only real access control.** The "Members Only" UI gate is cosmetic CSS only.
-- Migration `supabase/migrations/0001_saved_features.sql` defines the planned `saved_pedalboards` and `saved_tunings` tables with **RLS enabled + forced**, owner-only policies keyed on `auth.uid()`, per-user row caps (200), and payload-size limits. `anon` is revoked; only `authenticated` is granted.
+- Migration `supabase/migrations/0001_saved_features.sql` defines the `saved_pedalboards` and `saved_tunings` tables with **RLS enabled + forced**, owner-only policies keyed on `auth.uid()`, per-user row caps (200), and payload-size limits. `anon` is revoked; only `authenticated` is granted.
+- **Save pedalboards & save custom tunings are wired into the UI** (2026-06-15) via `db.js`. Every read/write goes through the anon key + RLS, scoped to `auth.uid()`. Client-side validation is defense-in-depth on top of the DB constraints: pedalboards restore only known `PEDAL_TYPES` and clamp each knob to its `[min,max]`; tunings accept only notes from a fixed note allow-list. **All saved names/notes are rendered with `textContent` only — never `innerHTML`** (no stored-XSS surface). The save/load controls sit inside the cosmetic members-only gate, but RLS — not the gate — is what protects the data.
+  - ⚠️ The migration must be applied to the Supabase project before saving works. Apply via Dashboard → SQL Editor (see `supabase/README.md`) and verify RLS is `true` for both tables.
 - Helper functions `set_updated_at()` and `enforce_row_cap()` have `search_path` pinned to `''`.
 - An event trigger **`ensure_rls`** (function `public.rls_auto_enable()`) auto-enables RLS on any new table created in `public`. It is SECURITY DEFINER with a pinned search_path and **EXECUTE revoked from PUBLIC/anon/authenticated**.
 - `db.js` (data-access helper) uses the anon key + RLS, stamps `user_id` from the live session, and validates/clamps inputs.

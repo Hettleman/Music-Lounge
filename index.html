@@ -286,6 +286,23 @@
             <canvas id="vu-meter" width="220" height="20"></canvas>
             <span id="input-label">no input</span>
           </div>
+
+          <!-- Save / load boards. Persists per-user via Supabase RLS (db.js). -->
+          <div id="pb-boards" class="pb-boards">
+            <form id="pb-save-form" class="pb-board-row" autocomplete="off">
+              <input id="pb-board-name" class="pb-name-input" type="text"
+                     placeholder="Name this board" maxlength="120" aria-label="Board name" />
+              <button type="submit" id="pb-save-btn" class="input-btn pb-board-btn">SAVE</button>
+            </form>
+            <div id="pb-load-row" class="pb-board-row hidden">
+              <select id="pb-board-select" class="pb-board-select" aria-label="Load a saved board">
+                <option value="">Load saved board…</option>
+              </select>
+              <button type="button" id="pb-delete-btn" class="input-btn pb-board-btn pb-del-btn"
+                      title="Delete the selected saved board" aria-label="Delete saved board" disabled>✕</button>
+            </div>
+            <div id="pb-board-msg" class="pb-board-msg" role="status" aria-live="polite"></div>
+          </div>
         </section>
         <section id="pedal-tray"></section>
       </header>
@@ -325,10 +342,31 @@
     <div class="tuner-stage">
     <button id="tuner-toggle" class="tuner-toggle">Start Tuner</button>
 
-    <!-- tuning preset selector (relabels the headstock + highlight targets) -->
+    <!-- tuning selector (presets + saved custom tunings; relabels the headstock) -->
     <div class="tuner-tuning">
       <label for="tuner-tuning-select">TUNING</label>
-      <select id="tuner-tuning-select" aria-label="Select tuning"></select>
+      <div class="tuner-tuning-controls">
+        <select id="tuner-tuning-select" aria-label="Select tuning"></select>
+        <button type="button" id="tuner-tuning-delete" class="tuner-tuning-del hidden"
+                title="Delete this custom tuning" aria-label="Delete custom tuning">✕</button>
+      </div>
+    </div>
+
+    <!-- Custom-tuning editor (opens when “New custom tuning” is chosen).
+         Saved per-user via Supabase RLS (db.js). -->
+    <div id="tuner-editor" class="tuner-editor hidden" role="dialog" aria-label="New custom tuning">
+      <div class="tuner-editor-title">New custom tuning</div>
+      <label class="tuner-editor-name">
+        <span>Name</span>
+        <input id="tuner-edit-name" type="text" maxlength="120"
+               placeholder="e.g. Open C" autocomplete="off" />
+      </label>
+      <div class="tuner-editor-strings" id="tuner-edit-strings"></div>
+      <div class="tuner-editor-actions">
+        <button type="button" id="tuner-edit-cancel" class="tuner-edit-btn">Cancel</button>
+        <button type="button" id="tuner-edit-save" class="tuner-edit-btn primary">Save tuning</button>
+      </div>
+      <div id="tuner-edit-msg" class="tuner-edit-msg" role="status" aria-live="polite"></div>
     </div>
 
     <!-- faint center reference line: top of screen down into the headstock -->
