@@ -4,6 +4,8 @@
 import { AudioEngine } from './audio/AudioEngine.js';
 import { PedalBoard } from './ui/PedalBoard.js';
 import { PEDAL_TYPES } from './ui/Pedal.js';
+import { supabase } from '../supabase.js';
+import { listPedalboards, savePedalboard, deletePedalboard } from '../db.js';
 
 const engine = new AudioEngine();
 
@@ -48,6 +50,123 @@ for (const [type, def] of Object.entries(PEDAL_TYPES)) {
 
   tray.appendChild(thumb);
 }
+
+/* ---------------- save / load boards ----------------
+ * Persistence is per-user and enforced by Supabase Row Level Security (see
+ * supabase/migrations/0001_saved_features.sql + db.js). The controls below live
+ * inside the members-only gate, but the *real* protection is RLS: every read and
+ * write is scoped to auth.uid(), so a signed-out or other user can never reach
+ * this data even if they bypass the cosmetic gate. Saved names are user text and
+ * are only ever written to the DOM via textContent (never innerHTML).
+ */
+
+const saveForm   = document.getElementById('pb-save-form');
+const nameInput  = document.getElementById('pb-board-name');
+const loadRow    = document.getElementById('pb-load-row');
+const boardSelect = document.getElementById('pb-board-select');
+const deleteBtn  = document.getElementById('pb-delete-btn');
+const boardMsg   = document.getElementById('pb-board-msg');
+
+let savedBoards = [];
+
+function setBoardMsg(text, isError = false) {
+  boardMsg.textContent = text;
+  boardMsg.classList.toggle('error', isError);
+}
+
+function renderBoardOptions(selectId = '') {
+  // Rebuild the dropdown from scratch. textContent keeps user-supplied names
+  // inert — no HTML is ever parsed from saved data.
+  boardSelect.textContent = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = savedBoards.length ? 'Load saved board…' : 'No saved boards yet';
+  boardSelect.appendChild(placeholder);
+
+  for (const b of savedBoards) {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.name;
+    boardSelect.appendChild(opt);
+  }
+
+  loadRow.classList.toggle('hidden', savedBoards.length === 0);
+  boardSelect.value = savedBoards.some((b) => b.id === selectId) ? selectId : '';
+  deleteBtn.disabled = !boardSelect.value;
+}
+
+async function refreshBoards(selectId = '') {
+  try {
+    savedBoards = await listPedalboards();
+  } catch {
+    savedBoards = [];
+  }
+  renderBoardOptions(selectId);
+}
+
+saveForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = nameInput.value.trim();
+  if (!name) {
+    setBoardMsg('Give the board a name first.', true);
+    nameInput.focus();
+    return;
+  }
+  setBoardMsg('Saving…');
+  const saveBtn = document.getElementById('pb-save-btn');
+  saveBtn.disabled = true;
+  try {
+    const id = await savePedalboard(name, board.serialize());
+    nameInput.value = '';
+    await refreshBoards(id);
+    setBoardMsg(`Saved “${name}”.`);
+  } catch (err) {
+    setBoardMsg(err.message || 'Could not save the board.', true);
+  } finally {
+    saveBtn.disabled = false;
+  }
+});
+
+boardSelect.addEventListener('change', async () => {
+  const id = boardSelect.value;
+  deleteBtn.disabled = !id;
+  if (!id) return;
+  const entry = savedBoards.find((b) => b.id === id);
+  if (!entry) return;
+  setBoardMsg(`Loading “${entry.name}”…`);
+  try {
+    await board.loadBoard(entry.board);
+    setBoardMsg(`Loaded “${entry.name}”.`);
+  } catch (err) {
+    setBoardMsg(err.message || 'Could not load that board.', true);
+  }
+});
+
+deleteBtn.addEventListener('click', async () => {
+  const id = boardSelect.value;
+  const entry = savedBoards.find((b) => b.id === id);
+  if (!entry) return;
+  if (!window.confirm(`Delete saved board “${entry.name}”? This can't be undone.`)) return;
+  deleteBtn.disabled = true;
+  try {
+    await deletePedalboard(id);
+    await refreshBoards();
+    setBoardMsg(`Deleted “${entry.name}”.`);
+  } catch (err) {
+    setBoardMsg(err.message || 'Could not delete that board.', true);
+    deleteBtn.disabled = false;
+  }
+});
+
+// Load the signed-in user's boards now and whenever auth state changes. Signing
+// out clears the in-memory list so nothing lingers in the UI.
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) refreshBoards();
+  else { savedBoards = []; renderBoardOptions(); setBoardMsg(''); }
+});
+supabase.auth.getSession().then(({ data }) => {
+  if (data.session?.user) refreshBoards();
+});
 
 /* ---------------- input sources ---------------- */
 

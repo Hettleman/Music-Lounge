@@ -136,4 +136,35 @@ export class Pedal {
     this.node.parameters.get('bypass').value = bypassed ? 1 : 0;
     this.led.classList.toggle('on', !bypassed);
   }
+
+  /**
+   * Snapshot this pedal for saving: its type, bypass state, and every knob
+   * value keyed by AudioParam name. Knob order matches PEDAL_TYPES[type].knobs.
+   */
+  serialize() {
+    const def = PEDAL_TYPES[this.type];
+    const params = {};
+    def.knobs.forEach((k, i) => { params[k.param] = this.knobs[i].value; });
+    return { type: this.type, bypassed: this.bypassed, params };
+  }
+
+  /**
+   * Restore knob values + bypass from a saved snapshot. Defensive by design:
+   * only finite numbers are applied, and KnobControl.setValue clamps each one
+   * to that knob's [min, max] — so a stale or tampered payload can never push a
+   * param out of its safe range. Unknown param keys are ignored.
+   */
+  applyState(state) {
+    const params = state && typeof state.params === 'object' && state.params !== null
+      ? state.params : {};
+    const def = PEDAL_TYPES[this.type];
+    def.knobs.forEach((k, i) => {
+      const v = params[k.param];
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        // setValue clamps to [min, max] and fires onChange → writes the AudioParam.
+        this.knobs[i].setValue(v, true);
+      }
+    });
+    this.setBypassed(!!(state && state.bypassed));
+  }
 }

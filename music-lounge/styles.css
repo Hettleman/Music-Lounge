@@ -1075,6 +1075,104 @@
 }
 .tuner-app .tuner-tuning select:focus { outline: 2px solid #c9b88f; outline-offset: 2px; }
 
+/* select + delete-button row */
+.tuner-app .tuner-tuning-controls { display: flex; align-items: center; gap: 6px; }
+.tuner-app .tuner-tuning-del {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: #8a3322;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+}
+.tuner-app .tuner-tuning-del:hover { background: #a23b2b; }
+.tuner-app .tuner-tuning-del:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28); }
+.tuner-app .tuner-tuning-del.hidden { display: none; }
+
+/* ---------------- Custom-tuning editor ---------------- */
+.tuner-app .tuner-editor {
+  position: absolute;
+  top: 22px;
+  left: 20px;
+  z-index: 40;
+  width: 232px;
+  padding: 16px;
+  background: linear-gradient(180deg, #6b5226 0%, #4a3519 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  font-family: var(--ui-font);
+  color: #f3ead6;
+}
+.tuner-app .tuner-editor.hidden { display: none; }
+.tuner-app .tuner-editor-title {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  color: #ffe9b0;
+}
+.tuner-app .tuner-editor-name { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.tuner-app .tuner-editor-name span { font-size: 11px; letter-spacing: 1px; color: #d8c79c; }
+.tuner-app .tuner-editor-name input {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+}
+.tuner-app .tuner-editor-name input:focus { outline: none; border-color: rgba(255, 255, 255, 0.6); }
+
+.tuner-app .tuner-editor-strings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tuner-app .tuner-edit-string { display: flex; flex-direction: column; gap: 3px; }
+.tuner-app .tuner-edit-string span { font-size: 10px; letter-spacing: 0.5px; color: #d8c79c; }
+.tuner-app .tuner-edit-note {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tuner-app .tuner-edit-note:focus { outline: none; border-color: rgba(255, 255, 255, 0.6); }
+
+.tuner-app .tuner-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tuner-app .tuner-edit-btn {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-family: var(--ui-font);
+  letter-spacing: 0.5px;
+  color: #f3ead6;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.tuner-app .tuner-edit-btn:hover { background: rgba(0, 0, 0, 0.42); }
+.tuner-app .tuner-edit-btn.primary { background: olive; border-color: olive; color: #fff; }
+.tuner-app .tuner-edit-btn.primary:hover { background: #8a8a2a; }
+.tuner-app .tuner-edit-btn:disabled { opacity: 0.55; cursor: default; }
+
+.tuner-app .tuner-edit-msg { min-height: 14px; margin-top: 8px; font-size: 11px; color: #e7dcc2; }
+.tuner-app .tuner-edit-msg.error { color: #ffb4a8; }
+
 @media (max-width: 560px) {
   .tuner-app .tuner-tuning { top: 64px; left: 50%; transform: translateX(-50%); align-items: center; }
+  .tuner-app .tuner-editor { left: 50%; transform: translateX(-50%); top: 104px; }
 }
