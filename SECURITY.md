@@ -24,7 +24,7 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
 - **DNSSEC enabled & validating** — DS record added at Namecheap (registrar) pointing at Cloudflare DNS. Key Tag 2371, Algorithm 13 (ECDSA P-256/SHA-256), Digest Type 2 (SHA-256). Verified live at the .com registry with full chain of trust validating (`AD:true`) as of 2026-06-15.
 - **Environment variables** (Cloudflare Pages, Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_TURNSTILE_SITE_KEY`. The anon key is safe to expose; security comes from RLS.
 
-> Still to enable in the Cloudflare dashboard: Bot Fight Mode, Browser Integrity Check, WAF managed ruleset.
+> Cloudflare dashboard hardening (done 2026-06-15): **Bot Fight Mode ON** (with JS Detections), **Browser Integrity Check ON**. WAF — the **Free Managed Ruleset is active automatically** on the Free plan (shows as "Web app exploits: All running"); the full configurable Cloudflare Managed Ruleset + OWASP Core Ruleset require **Pro**. A **Leaked Credential Check** rule is Active (blocks requests where a leaked password is detected) — a partial edge-level stand-in for Supabase's Pro-gated leaked-password protection.
 
 ## 2. Authentication (Supabase)
 
@@ -91,5 +91,5 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
 - (Optional, higher friction) Also enable **"Require reauthentication when changing password"** (email-OTP nonce) to protect sessions older than 24h; would need the `reauthenticate()` + `nonce` flow wired into the Account page.
 - Enable **leaked-password protection** when upgrading Supabase to Pro (same Email settings page — "Prevent the use of leaked passwords"). Gives more value now that signup, reset, and change can all set passwords.
 - Enable **enforced branch protection** if the repo ever goes public or onto a paid plan.
-- Enable in the **Cloudflare dashboard**: Bot Fight Mode, Browser Integrity Check, WAF managed ruleset. (SSL/TLS Full (Strict) and Always Use HTTPS are done as of 2026-06-15.)
+- Enable the **full Cloudflare WAF Managed Ruleset** (Cloudflare Managed + OWASP Core) on upgrade to **Pro** — Free only includes the auto-deployed Free Managed Ruleset. (Bot Fight Mode, Browser Integrity Check, the Free Managed Ruleset, SSL/TLS Full (Strict), and Always Use HTTPS are all done/active as of 2026-06-15.)
 - **Remove `http://localhost:5173/`** from the Supabase redirect URLs once local development ends.
