@@ -1,7 +1,7 @@
 // tuner.js — Guitar tuner. Pitch detection via the pitchy library (loaded on demand).
 
 import { supabase } from "../supabase.js";
-import { listTunings, saveTuning, updateTuning, deleteTuning } from "../db.js";
+import { listTunings, saveTuning, updateTuning, renameTuning, deleteTuning } from "../db.js";
 
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const IN_TUNE_CENTS = 5;          // within ±5 cents counts as "in tune"
@@ -180,6 +180,16 @@ async function refreshSavedTunings() {
     populateSelect();
 }
 
+// Update the in-memory list from a row returned by an insert/update, so we
+// never re-fetch the whole list after a mutation. Kept sorted newest-first to
+// match the server's order().
+function upsertLocalTuning(row) {
+    const i = savedTunings.findIndex(t => t.id === row.id);
+    if (i >= 0) savedTunings[i] = { ...savedTunings[i], ...row };
+    else savedTunings.push(row);
+    savedTunings.sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
+}
+
 async function saveCustomTuning() {
     const name = editNameEl.value.trim();
     if (!name) { setEditMsg("Name your tuning first.", true); editNameEl.focus(); return; }
@@ -199,17 +209,14 @@ async function saveCustomTuning() {
     setEditMsg("Saving…");
     editSaveBtn.disabled = true;
     try {
-        let id;
-        if (existing) {
-            await updateTuning(existing.id, name, notes);
-            id = existing.id;
-        } else {
-            id = await saveTuning(name, notes);
-        }
-        await refreshSavedTunings();
-        lastSelectedValue = "saved:" + id;
+        const row = existing
+            ? await updateTuning(existing.id, name, notes)
+            : await saveTuning(name, notes);
+        upsertLocalTuning(row);
+        lastSelectedValue = "saved:" + row.id;
+        populateSelect();
         tuningSelect.value = lastSelectedValue;
-        applyTuning({ name, notes });
+        applyTuning({ name: row.name, notes: row.notes });
         updateDeleteBtn();
         closeEditor();
     } catch (err) {
@@ -231,9 +238,10 @@ async function renameSavedTuning() {
     const clash = savedTunings.find(t => t.id !== id && t.name.toLowerCase() === name.toLowerCase());
     if (clash && !window.confirm(`A tuning called “${clash.name}” already exists. Use this name anyway?`)) return;
     try {
-        await updateTuning(id, name, entry.notes);  // keep notes, change only the name
+        const row = await renameTuning(id, name);  // name only — notes untouched
+        upsertLocalTuning(row);
         lastSelectedValue = "saved:" + id;
-        await refreshSavedTunings();
+        populateSelect();
     } catch (err) {
         window.alert(err.message || "Could not rename that tuning.");
     }
@@ -247,8 +255,9 @@ async function deleteSavedTuning() {
     if (!window.confirm(`Delete custom tuning “${entry.name}”?`)) return;
     try {
         await deleteTuning(id);
+        savedTunings = savedTunings.filter(t => t.id !== id);
         lastSelectedValue = "preset:standard";
-        await refreshSavedTunings();
+        populateSelect();
         applyTuning(TUNINGS[0]);
     } catch (err) {
         window.alert(err.message || "Could not delete that tuning.");
@@ -281,7 +290,10 @@ if (tuningSelect) {
     if (editSaveBtn)     editSaveBtn.addEventListener("click", saveCustomTuning);
     if (editCancelBtn)   editCancelBtn.addEventListener("click", closeEditor);
 
-    // Load the signed-in user's tunings now and on every auth change.
+    // Load the signed-in user's tunings on every auth change. supabase-js emits
+    // an INITIAL_SESSION event on startup, so this also covers the initial load
+    // — no separate getSession() fetch needed (avoids a duplicate list query on
+    // every page load).
     supabase.auth.onAuthStateChange((_event, session) => {
         if (session?.user) {
             refreshSavedTunings();
@@ -294,9 +306,6 @@ if (tuningSelect) {
             populateSelect();
             closeEditor();
         }
-    });
-    supabase.auth.getSession().then(({ data }) => {
-        if (data.session?.user) refreshSavedTunings();
     });
 }
 

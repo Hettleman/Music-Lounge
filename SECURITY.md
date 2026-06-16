@@ -46,9 +46,10 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
 - **Save pedalboards & save custom tunings are wired into the UI** (2026-06-15) via `db.js`. Every read/write goes through the anon key + RLS, scoped to `auth.uid()`. Client-side validation is defense-in-depth on top of the DB constraints: pedalboards restore only known `PEDAL_TYPES` and clamp each knob to its `[min,max]`; tunings accept only notes from a fixed note allow-list. **All saved names/notes are rendered with `textContent` only — never `innerHTML`** (no stored-XSS surface). The save/load controls sit inside the cosmetic members-only gate, but RLS — not the gate — is what protects the data.
   - ⚠️ The migration must be applied to the Supabase project before saving works. Apply via Dashboard → SQL Editor (see `supabase/README.md`) and verify RLS is `true` for both tables.
 - **Self-service account deletion** (migration `0002_account_deletion.sql`, added 2026-06-15): a `SECURITY DEFINER` function `public.delete_own_account()` with `search_path = ''` that deletes **only `auth.uid()`'s own row** (cascading to the user's auth sessions/identities and their `saved_pedalboards`/`saved_tunings`). EXECUTE is revoked from `PUBLIC`/`anon` and **granted to `authenticated` by design** — this is the members-only "delete my account" endpoint, and it's safe precisely because it can only ever touch the caller's own row. **No service-role key is used anywhere client-side** (this is why a DB function was chosen over an Edge Function). Client calls it via `supabase.rpc('delete_own_account')` in `db.js`, then signs out.
-- Helper functions `set_updated_at()` and `enforce_row_cap()` have `search_path` pinned to `''`.
+- Helper functions `set_updated_at()` and `enforce_row_cap()` have `search_path` pinned to `''`. (`enforce_row_cap()` was changed in `0003` to probe for the cap-th row via `EXISTS(... OFFSET cap-1)` instead of `count(*)` — same gate, cheaper.)
 - An event trigger **`ensure_rls`** (function `public.rls_auto_enable()`) auto-enables RLS on any new table created in `public`. It is SECURITY DEFINER with a pinned search_path and **EXECUTE revoked from PUBLIC/anon/authenticated**.
-- `db.js` (data-access helper) uses the anon key + RLS, stamps `user_id` from the live session, and validates/clamps inputs.
+- **Query-efficiency hardening** (migration `0003_query_efficiency.sql`, added 2026-06-16 — *purely performance, no change to the security model*): all 8 RLS policies rewritten from `auth.uid() = user_id` to **`(select auth.uid()) = user_id`** so Postgres evaluates the JWT lookup once per query (initPlan) instead of once per row; `user_id` given a **`DEFAULT auth.uid()`** on both tables so the client no longer sends it (the INSERT policy's `WITH CHECK` still forces it to match); and the row-cap probe made cheaper (above). ⚠️ Like `0001`/`0002`, this must be applied via Dashboard → SQL Editor to take effect.
+- `db.js` (data-access helper) uses the anon key + RLS and validates/clamps inputs. It no longer stamps `user_id` (the DB default does, RLS re-verifies) and uses `getSession()` (local, no Auth-server round-trip) only for a friendly pre-flight "signed in?" check. List queries select only light columns and are bounded with `.limit(200)`; the heavy pedalboard `board` JSON is fetched on demand (`getPedalboard`), and inserts/updates return the affected row so the UI updates its cache without a re-list round-trip.
 - Supabase Security Advisor: **0 errors**; only remaining warning is leaked-password (Pro-gated).
 
 ## 4. Google OAuth (Google Cloud Console)
@@ -65,6 +66,7 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
 - **GitHub account 2FA enabled.**
 - Enforced branch protection is NOT active (not available on a private free repo). Mitigation: work on branches and merge to `main` via PR by habit. `main` auto-deploys to Cloudflare.
 - Known Vite/esbuild advisories are **dev-server only** (production audit = 0); not chasing breaking upgrades for them.
+- **Deep re-audit 2026-06-15: clean.** Full git-history secret scan = 0 hits; `.env` never tracked; no XSS sinks (every `innerHTML` use is a static string or empty-clear, never user/DB data); no inline scripts or inline event handlers (the strict CSP would block them anyway). Also removed stale committed macOS duplicate files (`SECURITY-ACTIONS 2.md`, `db 2.js`, `public/.well-known/security 2.txt`, `public/robots 2.txt`, `supabase/README 2.md`) — two of which were being served publicly.
 
 ## 6. App architecture notes
 
@@ -87,6 +89,7 @@ Domain: guitar-lounge.com · Supabase project ref: `fuohbetoxjdlzgfznmyw` · Rep
 
 ## Open / plan-gated items to revisit
 
+- **Apply migration `0003_query_efficiency.sql`** in Supabase → SQL Editor (it's written but not yet applied). After applying, verify the policies show `(select auth.uid())` and that saving a board/tuning still works (insert now relies on the `user_id` default).
 - **Turn ON "Require current password when changing password"** (Supabase → Auth → Sign In/Providers → Email). The app already sends `current_password`; this enforces it server-side. After enabling, test both the Account-page password change (should require the old password) and the forgot-password reset (should still work without it).
 - (Optional, higher friction) Also enable **"Require reauthentication when changing password"** (email-OTP nonce) to protect sessions older than 24h; would need the `reauthenticate()` + `nonce` flow wired into the Account page.
 - Enable **leaked-password protection** when upgrading Supabase to Pro (same Email settings page — "Prevent the use of leaked passwords"). Gives more value now that signup, reset, and change can all set passwords.
