@@ -491,7 +491,8 @@ tabs.forEach(tab => {
 // the gap to the right of the neck, vertically centered in the stage. Computed
 // per-device by measuring, so it's exact on any screen — not a fixed guess.
 const phoneMQ = window.matchMedia('(max-width: 768px)');
-const BOTTOM_STRIP = 46;   // clear band at the bottom for the corner buttons
+const BOTTOM_STRIP = 46;     // clear band at the bottom for the corner buttons
+const NECK_BOTTOM_ROOM = 196; // space left below the neck for the body sound hole
 
 function clearGuitarFit(guitar, panel, clearBtn) {
   guitar.style.removeProperty('--ml-guitar-scale');
@@ -518,7 +519,7 @@ function fitGuitar(app) {
   const appRect = app.getBoundingClientRect();
 
   // Vertical: y = origin + K·scale. Probe two scales, solve, then pick the
-  // scale that puts the fretboard's bottom just above the corner-button strip.
+  // scale that leaves a body region below the neck for the (bigger) sound hole.
   guitar.style.setProperty('--ml-guitar-scale', '0.8');
   const y1 = fretboard.getBoundingClientRect().bottom;
   guitar.style.setProperty('--ml-guitar-scale', '1');
@@ -526,7 +527,7 @@ function fitGuitar(app) {
   const K = (y2 - y1) / 0.2;
   if (!(K > 0)) { guitar.style.setProperty('--ml-guitar-scale', '0.9'); return; }
   const originY = y2 - K;
-  const target = appRect.bottom - BOTTOM_STRIP;
+  const target = appRect.bottom - NECK_BOTTOM_ROOM;
   const scale = Math.max(0.5, Math.min(1.25, (target - originY) / K));
   guitar.style.setProperty('--ml-guitar-scale', String(scale));
 
