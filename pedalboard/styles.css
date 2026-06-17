@@ -561,6 +561,30 @@
   .pb-app #board-hint { font-size: 14px; }
   .pb-app .pedal { width: 120px; }
 
-  /* Instructions button pinned to the bottom of the screen, like Privacy. */
-  .pb-app .pb-help-btn { position: fixed; }
+  /* Instructions button: same level + same look as the Privacy button
+     (bottom-left), mirrored to the bottom-right, so the two match exactly. */
+  .pb-app .pb-help-btn {
+    position: fixed;
+    top: auto; left: auto;
+    bottom: 12px; right: 12px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    opacity: 0.9;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 5px 9px rgba(0, 0, 0, 0.25);
+  }
+  .pb-app .pb-help-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* On touch devices, pedals are added by tapping (not dragging), so swap the
+   drag-specific wording. Desktop (mouse / fine pointer) keeps the originals. */
+.pb-app .pb-hint-tap,
+#pb-modal .pb-instr-touch { display: none; }
+@media (pointer: coarse) {
+  .pb-app .pb-hint-drag,
+  #pb-modal .pb-instr-mouse { display: none; }
+  .pb-app .pb-hint-tap { display: inline; }
+  #pb-modal .pb-instr-touch { display: block; }
 }
