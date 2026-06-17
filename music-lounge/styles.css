@@ -1208,28 +1208,6 @@
   /* touch-action lets capo.js drag the capo without the page scrolling. */
   .ml-app #capo { touch-action: none; }
 
-  /* Bigger acoustic sound hole + pickguard on phones (body-local px, so they
-     scale with the guitar). Body is 550×200; fretboard bottom is ~102px down
-     and the neck is 150px wide (local x 200–350). The hole is a circle whose
-     top sits just below the fretboard bottom and whose sides reach past the
-     neck edges. Kept inside the mobile query so desktop is unchanged. */
-  .ml-app .guitar-body::after {
-    width: 196px;
-    height: 196px;
-    top: 205px;            /* translate(-50%,-50%) centers it → top edge ≈ 107 */
-    box-shadow:
-      0 0 0 7px rgba(120, 82, 38, 0.92),
-      0 0 0 11px rgba(206, 168, 100, 0.85),
-      0 0 0 16px rgba(120, 82, 38, 0.85),
-      inset 0 3px 16px rgba(0, 0, 0, 0.78);
-  }
-  .ml-app .guitar-body::before {
-    width: 108px;
-    height: 140px;
-    top: 178px;
-    transform: translateX(54px) rotate(15deg);
-  }
-
   /* CHORD panel: to the RIGHT of the neck, anchored to the screen edge. */
   .ml-app .Display {
     left: auto; right: 8px; top: 78px;
