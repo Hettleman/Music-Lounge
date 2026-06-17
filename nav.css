@@ -706,9 +706,10 @@ body {
   .site-modal-body { padding: 18px 20px 4px; }
   .privacy-box { max-height: 90vh; }
 
-  /* Privacy button: same level + look as each tool's Instructions button
-     (which mirrors these values to the bottom-right), so the pair matches. */
-  .privacy-fab { left: 12px; bottom: 12px; padding: 8px 14px; font-size: 12px; }
+  /* Privacy button: small (clears the fretboard at the bottom) but legible,
+     same level + look as each tool's Instructions button (which mirrors these
+     values to the bottom-right), so the pair matches. */
+  .privacy-fab { left: 8px; bottom: 8px; padding: 6px 12px; font-size: 11px; }
 }
 
 @media (max-width: 430px) {
