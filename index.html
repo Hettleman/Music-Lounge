@@ -25,6 +25,9 @@
       <button class="nav-tab" data-app="tuner">Tuner</button>
       <button class="nav-tab" data-app="metronome">Metronome</button>
       <button class="nav-tab" data-app="pedalboard">Pedal Board</button>
+      <!-- Mobile-only "more tabs →" cue; display:none on desktop (so the tab
+           spacing is unchanged). Toggled by main.js as the strip scrolls. -->
+      <span class="nav-more-cue" aria-hidden="true">›</span>
     </div>
   
 
@@ -311,7 +314,7 @@
       <main id="board-area">
         <div id="signal-label-in">IN&nbsp;→</div>
         <div id="pedal-board" class="empty">
-          <div id="board-hint">drag pedals here — signal flows left&nbsp;→&nbsp;right</div>
+          <div id="board-hint"><span class="pb-hint-drag">drag pedals here — signal flows left&nbsp;→&nbsp;right</span><span class="pb-hint-tap">tap pedals to add them — signal flows left&nbsp;→&nbsp;right</span></div>
         </div>
         <div id="signal-label-out">→&nbsp;OUT</div>
       </main>
@@ -492,8 +495,10 @@
       <div class="site-modal-header">INSTRUCTIONS</div>
       <div class="site-modal-body">
         <div class="site-modal-item">1. Plug in a guitar or instrument, then click MIC to start live audio</div>
-        <div class="site-modal-item">2. Or click FILE to load an audio track — you can also drag one onto the page</div>
-        <div class="site-modal-item">3. Drag effect pedals from the tray (top right) onto the board</div>
+        <div class="site-modal-item pb-instr-mouse">2. Or click FILE to load an audio track — you can also drag one onto the page</div>
+        <div class="site-modal-item pb-instr-touch">2. Or tap FILE to load an audio track from your device</div>
+        <div class="site-modal-item pb-instr-mouse">3. Drag effect pedals from the tray (top right) onto the board</div>
+        <div class="site-modal-item pb-instr-touch">3. Tap effect pedals in the tray to add them to the board, and use the ‹ › arrows on a pedal to reorder</div>
         <div class="site-modal-item">4. Signal flows left to right through the pedals on the board</div>
         <div class="site-modal-item">5. Drag up/down on a knob to adjust its value</div>
         <div class="site-modal-item">6. Click the round switch on a pedal to bypass or re-enable it</div>

@@ -630,6 +630,11 @@ body {
   margin: 12px 0 0;
 }
 
+/* "More tabs →" scroll cue. Hidden everywhere by default (so it never affects
+   the desktop tab spacing); the mobile rules below reveal it while the strip
+   can still scroll right. */
+.nav-more-cue { display: none; }
+
 /* =====================================================================
    MOBILE / PHONE LAYOUT
    Everything below lives inside max-width media queries, so desktop
@@ -638,6 +643,24 @@ body {
    Per-tool mobile rules live in each tool's own stylesheet.
    ===================================================================== */
 @media (max-width: 768px) {
+  /* Scroll cue: a chevron that sticks to the right edge of the tab strip with
+     a fade, shown only while there are more tabs off-screen to the right. */
+  #app-nav .nav-tabs.has-more .nav-more-cue {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    right: 0;
+    flex: 0 0 auto;
+    align-self: stretch;
+    margin-left: -16px;     /* overlap the strip so the fade sits over a tab */
+    padding: 0 2px 0 18px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    pointer-events: none;   /* never blocks taps on the tab underneath */
+    background: linear-gradient(to right, rgba(128, 128, 0, 0), olive 55%);
+  }
+
   /* --- Nav bar: title + 5 tabs + auth no longer fit a phone width, so the
      tab row becomes a horizontal scroll strip while auth stays pinned. --- */
   #app-nav { padding: 0 8px; gap: 6px; }
@@ -683,8 +706,9 @@ body {
   .site-modal-body { padding: 18px 20px 4px; }
   .privacy-box { max-height: 90vh; }
 
-  /* Keep the persistent Privacy button from crowding the corner UI */
-  .privacy-fab { left: 10px; bottom: 10px; padding: 8px 13px; font-size: 12px; }
+  /* Privacy button: same level + look as each tool's Instructions button
+     (which mirrors these values to the bottom-right), so the pair matches. */
+  .privacy-fab { left: 12px; bottom: 12px; padding: 8px 14px; font-size: 12px; }
 }
 
 @media (max-width: 430px) {
