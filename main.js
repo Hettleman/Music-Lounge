@@ -483,48 +483,89 @@ tabs.forEach(tab => {
 
 // ===== Mobile: fit the fretboard / scale-practice guitar =====
 // Desktop is never touched: the rules that read these CSS vars live inside a
-// max-width media query, and this code clears the vars above the breakpoint.
-// On a phone we size the neck so the bottom of the 15th fret lands at the
-// bottom of the screen (like desktop) and shift it left so the chord/scale
-// panel clears it — both computed per-device by measuring, so it's exact on
-// any screen height/width rather than guessing a fixed scale.
+// max-width media query, this code clears the vars above the breakpoint, and
+// the panel/clear-button positions it sets inline are also cleared on desktop.
+// On a phone we anchor the neck to the far left and size it so its bottom sits
+// just above a clear strip that holds the corner Privacy/Instructions buttons
+// (so neither covers the fretboard). The chord/scale panel is then centered in
+// the gap to the right of the neck, vertically centered in the stage. Computed
+// per-device by measuring, so it's exact on any screen — not a fixed guess.
 const phoneMQ = window.matchMedia('(max-width: 768px)');
+const BOTTOM_STRIP = 46;   // clear band at the bottom for the corner buttons
+
+function clearGuitarFit(guitar, panel, clearBtn) {
+  guitar.style.removeProperty('--ml-guitar-scale');
+  guitar.style.removeProperty('--ml-guitar-shift');
+  [panel, clearBtn].forEach(el => {
+    if (!el) return;
+    el.style.left = el.style.top = el.style.right = '';
+    el.style.transform = el.style.transformOrigin = '';
+  });
+}
 
 function fitGuitar(app) {
   const guitar = app.querySelector('.whole-guitar');
   const fret15 = app.querySelectorAll('.fret')[14];
   const fretboard = app.querySelector('.fretboard');
+  const panel = app.querySelector('.Display, .sp-panel');
+  const clearBtn = app.querySelector('.clear-btn');
   if (!guitar || !fret15 || !fretboard) return;
 
-  if (!phoneMQ.matches) {                       // desktop / tablet: leave it alone
-    guitar.style.removeProperty('--ml-guitar-scale');
-    guitar.style.removeProperty('--ml-guitar-shift');
-    return;
-  }
+  if (!phoneMQ.matches) { clearGuitarFit(guitar, panel, clearBtn); return; }  // desktop: leave alone
   // Can only measure when the tool is actually laid out (not display:none).
   if (app.classList.contains('hidden') || app.classList.contains('locked')) return;
 
+  const appRect = app.getBoundingClientRect();
+
   // Vertical: y = origin + K·scale. Probe two scales, solve, then pick the
-  // scale that puts the 15th fret just above the container's bottom edge.
+  // scale that puts the fretboard's bottom just above the corner-button strip.
   guitar.style.setProperty('--ml-guitar-scale', '0.8');
-  const y1 = fret15.getBoundingClientRect().bottom;
+  const y1 = fretboard.getBoundingClientRect().bottom;
   guitar.style.setProperty('--ml-guitar-scale', '1');
-  const y2 = fret15.getBoundingClientRect().bottom;
+  const y2 = fretboard.getBoundingClientRect().bottom;
   const K = (y2 - y1) / 0.2;
   if (!(K > 0)) { guitar.style.setProperty('--ml-guitar-scale', '0.9'); return; }
   const originY = y2 - K;
-  const target = app.getBoundingClientRect().bottom - 6;     // 6px breathing room
+  const target = appRect.bottom - BOTTOM_STRIP;
   const scale = Math.max(0.5, Math.min(1.25, (target - originY) / K));
   guitar.style.setProperty('--ml-guitar-scale', String(scale));
 
   // Horizontal: translateX moves the neck 1:1 in screen px. Anchor the widest
   // top element (the headstock, wider than the fretboard) to ~6px from the left
-  // edge — as far left as possible (max room for the panel) without ever
-  // clipping. Fall back to the fretboard if the headstock isn't present.
+  // edge — as far left as possible without ever clipping.
   guitar.style.setProperty('--ml-guitar-shift', '0px');
   const leftEl = app.querySelector('.headstock-rectangle') || fretboard;
-  const left0 = leftEl.getBoundingClientRect().left;
-  guitar.style.setProperty('--ml-guitar-shift', (6 - left0) + 'px');
+  guitar.style.setProperty('--ml-guitar-shift', (6 - leftEl.getBoundingClientRect().left) + 'px');
+
+  // Center the chord/scale panel in the gap right of the neck, and vertically
+  // in the stage (below the page-title banner, above the button strip).
+  if (panel) {
+    const pScale = panel.classList.contains('sp-panel') ? 0.7 : 0.62;
+    panel.style.transformOrigin = 'top left';
+    panel.style.transform = `scale(${pScale})`;
+    panel.style.right = 'auto';
+    const fbRight = fretboard.getBoundingClientRect().right;
+    const logo = app.querySelector('.logo');
+    const bannerBottom = logo ? logo.getBoundingClientRect().bottom : appRect.top + 72;
+    const pVisW = panel.offsetWidth * pScale;
+    const pVisH = panel.offsetHeight * pScale;
+    const cx = (fbRight + appRect.right) / 2;                    // gap centre (page coords)
+    const cy = (bannerBottom + (appRect.bottom - BOTTOM_STRIP)) / 2;
+    const panelLeft = cx - pVisW / 2 - appRect.left;            // back to container coords
+    const panelTop  = cy - pVisH / 2 - appRect.top;
+    panel.style.left = panelLeft + 'px';
+    panel.style.top = panelTop + 'px';
+
+    // Fretboard player: keep CLEAR centered just below the chord box.
+    if (clearBtn) {
+      clearBtn.style.transformOrigin = 'top left';
+      clearBtn.style.transform = `scale(${pScale})`;
+      clearBtn.style.right = 'auto';
+      const cVisW = clearBtn.offsetWidth * pScale;
+      clearBtn.style.left = (cx - cVisW / 2 - appRect.left) + 'px';
+      clearBtn.style.top = (panelTop + pVisH + 12) + 'px';
+    }
+  }
 }
 
 function fitVisibleGuitars() {
