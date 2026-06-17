@@ -30,7 +30,7 @@
 
 /* The toolbar itself sits on the plain page background — only the title banner
    above is olive (matching the header height on every other page). The pedal
-   tray gets its own little wood shelf; the MIC/FILE controls do not. */
+   tray gets its own little wood shelf; the MIC controls do not. */
 .pb-app #top-bar {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -113,6 +113,59 @@
 .pb-app .input-btn.live { background: rgba(0, 0, 0, 0.35); }
 
 .pb-app .meter-wrap { display: flex; align-items: center; gap: 8px; }
+
+/* Record / playback row — reuses .input-btn (and .live for the red dot). */
+.pb-app .record-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pb-app #rec-label {
+  font-size: 12px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 1px;
+}
+.pb-app .headphones-hint {
+  margin: 0;
+  font-size: 11px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.4px;
+}
+
+/* Monitor (input-monitoring) toggle switch */
+.pb-app .monitor-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.pb-app .monitor-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.pb-app .monitor-track {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: background 0.15s ease;
+}
+.pb-app .monitor-thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transition: transform 0.15s ease;
+}
+.pb-app .monitor-toggle input:checked + .monitor-track { background: olive; }
+.pb-app .monitor-toggle input:checked + .monitor-track .monitor-thumb { transform: translateX(16px); }
+.pb-app .monitor-toggle input:focus-visible + .monitor-track { outline: 2px solid #fff; outline-offset: 2px; }
 .pb-app #vu-meter {
   background: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -380,9 +433,6 @@
 .pb-app #status-bar {
   display: none;
 }
-
-/* file drag-over highlight */
-.pb-app.file-drag #pedal-board { border-color: olive; }
 
 /* ================= Responsive ================= */
 
