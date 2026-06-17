@@ -1181,12 +1181,16 @@
 
 /* =====================================================================
    MOBILE / PHONE LAYOUT — fretboard, scale practice, tuner.
-   All inside max-width media queries; desktop rendering is unchanged.
-   Mobile keeps the desktop "fixed stage" feel: NO scrolling, the guitar
-   scaled to fit width with its lower body clipped at the screen bottom
-   (same as desktop), and the side panel kept to the right.
-   NOTE: the scale()/top/right values are the main things to fine-tune on a
-   real device — nudge them if the guitar or panel sits slightly off.
+   All inside max-width media queries; desktop rendering is byte-for-byte
+   unchanged (these rules don't apply above the breakpoint).
+
+   Goal (matches desktop): the neck fills the height so the bottom of the
+   screen lands at the bottom of the 15th fret, with the chord/scale panel
+   sitting to the RIGHT of the neck and never over it. The exact scale (so
+   the 15th fret hits the bottom on any phone height) and the left shift (so
+   the neck clears the panel on any width) are computed per-device by
+   fitGuitar() in main.js, which sets the two CSS vars below. The fallbacks
+   render sensibly before/without JS.
    ===================================================================== */
 @media (max-width: 768px) {
   /* Fixed, non-scrolling stage like desktop: the guitar's lower body clips
@@ -1194,39 +1198,49 @@
   .app-container.ml-app,
   .app-container.sp-app { overflow: hidden; }
 
-  /* Scale the guitar to fit width; origin keeps it centered. No reserved
-     height — the bottom clips at the container edge, matching desktop. */
-  .ml-app .whole-guitar,
-  .sp-app .whole-guitar { transform: scale(0.66); transform-origin: top center; }
-
-  /* Bigger, easier-to-tap note dots — enlarged and recentered (negative
-     margin) so each stays on the same fret/string position. */
-  .ml-app .e, .ml-app .f, .ml-app .fs, .ml-app .g, .ml-app .gs, .ml-app .a,
-  .ml-app .as, .ml-app .b, .ml-app .c, .ml-app .cs, .ml-app .d, .ml-app .ds {
-    width: 22px; height: 22px; border-radius: 11px; margin: -3.5px 0 0 -3.5px;
+  /* Shift left (room for the panel) + scale up (fill the height). Both vars
+     are set by fitGuitar(); transform-origin stays top-center like desktop. */
+  .ml-app .whole-guitar {
+    transform-origin: top center;
+    transform: translateX(var(--ml-guitar-shift, -58px)) scale(var(--ml-guitar-scale, 0.9));
   }
-  /* Bigger capo grip; touch-action lets capo.js drag it without scrolling. */
-  .ml-app #capo { width: 22px; height: 20px; touch-action: none; }
 
-  /* Keep the CHORD panel on the right, scaled to fit beside the neck. */
+  /* touch-action lets capo.js drag the capo without the page scrolling. */
+  .ml-app #capo { touch-action: none; }
+
+  /* CHORD panel: to the RIGHT of the neck, anchored to the screen edge. */
   .ml-app .Display {
-    left: auto; right: 6px; top: 80px;
-    transform: scale(0.7); transform-origin: top right;
+    left: auto; right: 8px; top: 78px;
+    transform: scale(0.62); transform-origin: top right;
   }
   .ml-app .clear-btn {
-    left: auto; right: 26px; top: 392px; transform: none;
+    left: auto; right: 30px; top: 372px; transform: none;
   }
   .ml-app .clear-btn:active { transform: translateY(2px); }
 
-  /* Instructions button pinned to the bottom of the screen, like Privacy. */
-  .ml-app .ml-help-btn { position: fixed; }
-
-  /* Scale Practice: keep the SCALE panel on the right. */
+  /* Scale Practice: SCALE panel to the right, same idea as CHORD. */
   .sp-app .sp-panel {
-    left: auto; right: 6px; top: 80px;
-    transform: scale(0.8); transform-origin: top right;
+    left: auto; right: 8px; top: 78px;
+    transform: scale(0.72); transform-origin: top right;
   }
   .sp-select { font-size: 16px; }   /* avoid iOS focus-zoom */
+
+  /* Instructions button: same level + same look as the Privacy button
+     (bottom-left), just mirrored to the bottom-right, so the two match. */
+  .ml-app .ml-help-btn {
+    position: fixed;
+    top: auto; left: auto;
+    bottom: 12px; right: 12px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    opacity: 0.9;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 5px 9px rgba(0, 0, 0, 0.25);
+  }
+  .ml-app .ml-help-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
 
   /* ===== Tuner — stop the readout overlapping the Start/Tuning controls ===== */
   .tuner-app .tuner-readout { top: 130px; }
@@ -1239,14 +1253,8 @@
 }
 
 @media (max-width: 480px) {
-  .ml-app .whole-guitar,
-  .sp-app .whole-guitar { transform: scale(0.58); }
-  .ml-app .Display  { transform: scale(0.62); }
-  .sp-app .sp-panel { transform: scale(0.7); }
+  /* Narrower panels so they leave the neck more room on small phones. */
+  .ml-app .Display  { transform: scale(0.56); }
+  .sp-app .sp-panel { transform: scale(0.62); }
   .tuner-app .tuner-note { font-size: 66px; }
-}
-
-@media (max-width: 360px) {
-  .ml-app .whole-guitar,
-  .sp-app .whole-guitar { transform: scale(0.5); }
 }
