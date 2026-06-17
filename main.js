@@ -400,6 +400,8 @@ const gatedApps = document.querySelectorAll('.app-container.gated');
 function applyGate(session) {
   const authed = !!session?.user;
   gatedApps.forEach(app => app.classList.toggle('locked', !authed));
+  // Scale Practice's neck can only be measured once it's unlocked & visible.
+  if (typeof fitVisibleGuitars === 'function') fitVisibleGuitars();
 }
 
 // The "Create Account" / "Log In" buttons inside each gate box open the existing
@@ -473,5 +475,108 @@ tabs.forEach(tab => {
         app.classList.add('hidden');
       }
     });
+
+    fitVisibleGuitars();
+    setAudioSessionForTab(target);
   });
 });
+
+// ===== Mobile: fit the fretboard / scale-practice guitar =====
+// Desktop is never touched: the rules that read these CSS vars live inside a
+// max-width media query, and this code clears the vars above the breakpoint.
+// On a phone we size the neck so the bottom of the 15th fret lands at the
+// bottom of the screen (like desktop) and shift it left so the chord/scale
+// panel clears it — both computed per-device by measuring, so it's exact on
+// any screen height/width rather than guessing a fixed scale.
+const phoneMQ = window.matchMedia('(max-width: 768px)');
+
+function fitGuitar(app) {
+  const guitar = app.querySelector('.whole-guitar');
+  const fret15 = app.querySelectorAll('.fret')[14];
+  const fretboard = app.querySelector('.fretboard');
+  if (!guitar || !fret15 || !fretboard) return;
+
+  if (!phoneMQ.matches) {                       // desktop / tablet: leave it alone
+    guitar.style.removeProperty('--ml-guitar-scale');
+    guitar.style.removeProperty('--ml-guitar-shift');
+    return;
+  }
+  // Can only measure when the tool is actually laid out (not display:none).
+  if (app.classList.contains('hidden') || app.classList.contains('locked')) return;
+
+  // Vertical: y = origin + K·scale. Probe two scales, solve, then pick the
+  // scale that puts the 15th fret just above the container's bottom edge.
+  guitar.style.setProperty('--ml-guitar-scale', '0.8');
+  const y1 = fret15.getBoundingClientRect().bottom;
+  guitar.style.setProperty('--ml-guitar-scale', '1');
+  const y2 = fret15.getBoundingClientRect().bottom;
+  const K = (y2 - y1) / 0.2;
+  if (!(K > 0)) { guitar.style.setProperty('--ml-guitar-scale', '0.9'); return; }
+  const originY = y2 - K;
+  const target = app.getBoundingClientRect().bottom - 6;     // 6px breathing room
+  const scale = Math.max(0.5, Math.min(1.25, (target - originY) / K));
+  guitar.style.setProperty('--ml-guitar-scale', String(scale));
+
+  // Horizontal: translateX moves the neck 1:1 in screen px. Anchor the widest
+  // top element (the headstock, wider than the fretboard) to ~6px from the left
+  // edge — as far left as possible (max room for the panel) without ever
+  // clipping. Fall back to the fretboard if the headstock isn't present.
+  guitar.style.setProperty('--ml-guitar-shift', '0px');
+  const leftEl = app.querySelector('.headstock-rectangle') || fretboard;
+  const left0 = leftEl.getBoundingClientRect().left;
+  guitar.style.setProperty('--ml-guitar-shift', (6 - left0) + 'px');
+}
+
+function fitVisibleGuitars() {
+  document.querySelectorAll('.app-container.ml-app').forEach(app => {
+    if (!app.classList.contains('hidden')) fitGuitar(app);
+  });
+}
+
+phoneMQ.addEventListener('change', fitVisibleGuitars);
+window.addEventListener('resize', fitVisibleGuitars);
+window.addEventListener('orientationchange', fitVisibleGuitars);
+window.addEventListener('load', fitVisibleGuitars);
+fitVisibleGuitars();
+
+// ===== Mobile nav: "more tabs →" scroll cue =====
+// The tab row scrolls horizontally on phones; this toggles a class so the cue
+// (styled in nav.css, mobile-only) hides once the user reaches the last tab.
+const navTabs = document.querySelector('#app-nav .nav-tabs');
+if (navTabs) {
+  const updateNavCue = () => {
+    const more = navTabs.scrollLeft + navTabs.clientWidth < navTabs.scrollWidth - 1;
+    navTabs.classList.toggle('has-more', more);
+  };
+  navTabs.addEventListener('scroll', updateNavCue, { passive: true });
+  window.addEventListener('resize', updateNavCue);
+  window.addEventListener('load', updateNavCue);
+  updateNavCue();
+}
+
+// ===== Audio session (mobile/iOS) =====
+// On iOS, output-only Web Audio is routed to a session the hardware mute switch
+// silences — that's why the fretboard notes and the metronome were silent while
+// the tuner's mic still worked (mic/record sessions ignore the mute switch).
+// Declaring a "playback" session makes iOS ignore the mute switch for those
+// output-only tools. The tuner and pedalboard use the microphone, so we leave
+// them on "auto" (the default that currently works) — "playback" forbids
+// recording and would break their mic input. The API is absent on desktop
+// browsers, so this is a complete no-op there; desktop audio is unchanged.
+const MIC_TABS = new Set(['tuner', 'pedalboard']);
+let audioSessionType = 'playback';
+
+function applyAudioSession() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = audioSessionType;
+  } catch (_) { /* unsupported — ignore */ }
+}
+function setAudioSessionForTab(target) {
+  audioSessionType = MIC_TABS.has(target) ? 'auto' : 'playback';
+  applyAudioSession();
+}
+setAudioSessionForTab('music-lounge');   // default tab on load
+// Re-assert on the first gestures too, in case iOS resets the session.
+['pointerdown', 'touchend', 'keydown'].forEach(evt =>
+  window.addEventListener(evt, applyAudioSession, { capture: true, passive: true })
+);
