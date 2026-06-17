@@ -3,8 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guitar Lounge</title>
+  <title>Guitar Lounge — free in-browser guitar tools</title>
+
+  <!-- SEO + social preview. These drive the link card shown when the site is
+       shared on LinkedIn, iMessage, etc. og:image / twitter:image must be
+       ABSOLUTE URLs (the scrapers fetch them server-side, so CSP doesn't apply).
+       Swap /Music-Lounge-Favicon.png for a 1200x630 banner for a full-size card. -->
+  <meta name="description" content="A free, privacy-first suite of browser-based guitar tools: an interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard. No installs, all audio stays in your browser." />
+  <meta name="theme-color" content="#7b7e2f" />
+  <link rel="apple-touch-icon" href="/Music-Lounge-Favicon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Guitar Lounge" />
+  <meta property="og:title" content="Guitar Lounge — free in-browser guitar tools" />
+  <meta property="og:description" content="Interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard — all running 100% in your browser, free." />
+  <meta property="og:url" content="https://guitar-lounge.com/" />
+  <meta property="og:image" content="https://guitar-lounge.com/Music-Lounge-Favicon.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Guitar Lounge — free in-browser guitar tools" />
+  <meta name="twitter:description" content="Interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard — all running 100% in your browser, free." />
+  <meta name="twitter:image" content="https://guitar-lounge.com/Music-Lounge-Favicon.png" />
+
   <link rel="icon" type="image/png" href="/Music-Lounge-Favicon.png" />
+  <link rel="canonical" href="https://guitar-lounge.com/" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fascinate+Inline&display=swap" rel="stylesheet">
@@ -279,16 +301,32 @@
             <button id="mic-btn" class="input-btn" title="Use guitar / microphone input">
               <span class="dot"></span> MIC
             </button>
-            <label id="file-btn" class="input-btn" title="Load an audio file (or drag one anywhere)">
-              FILE
-              <input id="file-input" type="file" accept="audio/*" hidden />
-            </label>
             <button id="stop-btn" class="input-btn" title="Stop input" disabled>■</button>
+            <label id="monitor-toggle-wrap" class="monitor-toggle"
+                   title="Input monitoring: hear yourself live through your headphones/speakers. Turn ON when a guitar is plugged in; leave OFF for the computer mic to avoid the delayed echo. Recording captures your effects either way.">
+              <input type="checkbox" id="monitor-toggle" />
+              <span class="monitor-track" aria-hidden="true"><span class="monitor-thumb"></span></span>
+              <span class="monitor-text">Monitor</span>
+            </label>
           </div>
           <div class="meter-wrap">
             <canvas id="vu-meter" width="220" height="20"></canvas>
             <span id="input-label">no input</span>
           </div>
+
+          <!-- Record / play back the WET (post-effects) signal. The capture is
+               the output of the pedal chain, so the effects are baked into the
+               recording; playback bypasses the chain and is never re-processed.
+               The clip lives only in this tab's memory (never the DB, a file, or
+               the network) and is wiped on sign-out or page close. -->
+          <div class="record-controls">
+            <button id="rec-btn" class="input-btn" title="Record your sound with the effects applied">
+              <span class="dot"></span><span class="rec-text">REC</span>
+            </button>
+            <button id="play-btn" class="input-btn" title="Play back your recording" disabled>▶ PLAY</button>
+            <span id="rec-label">no recording</span>
+          </div>
+          <p class="headphones-hint">🎧 Turn on <strong>Monitor</strong> to hear yourself live — use headphones to avoid feedback.</p>
 
           <!-- Save / load boards. Persists per-user via Supabase RLS (db.js). -->
           <div id="pb-boards" class="pb-boards">
@@ -319,7 +357,7 @@
         <div id="signal-label-out">→&nbsp;OUT</div>
       </main>
       <footer id="status-bar">
-        <span id="status-text">click MIC or load a FILE to start the audio engine</span>
+        <span id="status-text">click MIC to start the audio engine</span>
         <span id="latency-text"></span>
       </footer>
     </div>
@@ -494,15 +532,16 @@
     <div class="site-modal-box">
       <div class="site-modal-header">INSTRUCTIONS</div>
       <div class="site-modal-body">
-        <div class="site-modal-item">1. Plug in a guitar or instrument, then click MIC to start live audio</div>
-        <div class="site-modal-item pb-instr-mouse">2. Or click FILE to load an audio track — you can also drag one onto the page</div>
-        <div class="site-modal-item pb-instr-touch">2. Or tap FILE to load an audio track from your device</div>
-        <div class="site-modal-item pb-instr-mouse">3. Drag effect pedals from the tray (top right) onto the board</div>
-        <div class="site-modal-item pb-instr-touch">3. Tap effect pedals in the tray to add them to the board, and use the ‹ › arrows on a pedal to reorder</div>
-        <div class="site-modal-item">4. Signal flows left to right through the pedals on the board</div>
-        <div class="site-modal-item">5. Drag up/down on a knob to adjust its value</div>
-        <div class="site-modal-item">6. Click the round switch on a pedal to bypass or re-enable it</div>
-        <div class="site-modal-item">7. Always use headphones when using the mic to avoid feedback!</div>
+        <div class="site-modal-item">1. Plug in a guitar or instrument — or just use your computer's mic — then click MIC to start live audio</div>
+        <div class="site-modal-item pb-instr-mouse">2. Drag effect pedals from the tray (top right) onto the board</div>
+        <div class="site-modal-item pb-instr-touch">2. Tap effect pedals in the tray to add them to the board, and use the ‹ › arrows on a pedal to reorder</div>
+        <div class="site-modal-item">3. Signal flows left to right through the pedals on the board</div>
+        <div class="site-modal-item">4. Drag up/down on a knob to adjust its value</div>
+        <div class="site-modal-item">5. Click the round switch on a pedal to bypass or re-enable it</div>
+        <div class="site-modal-item">6. To record your own voice or playing: set up your pedals, then click REC — the mic turns on automatically and your effects are captured as you play or speak. Click STOP, then PLAY to hear it back</div>
+        <div class="site-modal-item">7. Flip the Monitor switch ON to hear yourself live through your headphones (great with a plugged-in guitar); leave it OFF for the computer mic to avoid the delayed echo — either way your recording still captures the effects</div>
+        <div class="site-modal-item">8. Your recording stays on your device only and is erased when you sign out or close the page — nothing is uploaded or saved</div>
+        <div class="site-modal-item">9. Always use headphones when using the mic to avoid feedback!</div>
       </div>
       <button class="site-modal-close" data-modal="pb-modal">GOT IT</button>
     </div>
@@ -701,11 +740,13 @@
         the site.</p>
 
         <h3>Microphone and audio — processed only on your device</h3>
-        <p>The Tuner and Pedalboard ask for microphone access, and the Pedalboard can load an audio
-        file you select. <strong>This audio is processed entirely inside your own browser in real
-        time. It is never recorded, uploaded, transmitted, or stored by us.</strong> Microphone
-        access is used only while those tools are active and stops when you leave them. Any audio
-        file you load stays on your device.</p>
+        <p>The Tuner and Pedalboard ask for microphone access so they can process your sound.
+        <strong>This audio is processed entirely inside your own browser in real time. It is never
+        uploaded, transmitted, or stored by us.</strong> If you use the Pedalboard's record feature,
+        your recording is kept only in your browser's memory so you can play it back — it stays on
+        your device, is never uploaded or saved by us, and is erased automatically when you sign out
+        or close the page. Microphone access is used only while those tools are active and stops when
+        you leave them.</p>
 
         <h3>How we use your information</h3>
         <p>We use your account details only to create and secure your account, sign you in, and

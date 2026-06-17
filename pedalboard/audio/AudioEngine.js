@@ -3,9 +3,10 @@
  *
  * Graph layout:
  *
- *   mic / file source ─► inputBus ─► [pedal worklet nodes, in board order] ─► masterGain ─► destination
- *                            │
- *                            └─► analyser (input VU meter — UI only, not in the signal path)
+ *   mic source ─► inputBus ─► [pedal worklet nodes] ─► masterGain ─► monitorGain ─► destination
+ *                     │                                     │         (0/1 = input monitoring)
+ *                     │                                     └─► recordDest (optional wet tap → MediaRecorder)
+ *                     └─► analyser (input VU meter — UI only, not in the signal path)
  *
  * Chain management strategy: pedals are AudioWorkletNodes kept alive for the
  * lifetime of the pedal instance. Whenever the board changes (add / remove /
@@ -28,14 +29,17 @@ export class AudioEngine {
     this.ctx = null;
     this.inputBus = null;
     this.masterGain = null;
+    this.monitorGain = null;   // gates ONLY the speaker output (input monitoring); not the record tap
+    this.monitorOn = false;    // default: don't play live input back to the speakers
     this.analyser = null;
     this.wasmBytes = null;     // reverb.wasm binary, fetched once at init
     this.chain = [];           // current ordered list of pedal worklet nodes
     this.micStream = null;
     this.micSource = null;
-    this.fileSource = null;
-    this.fileBuffer = null;
-    this.sourceKind = null;    // 'mic' | 'file' | null
+    this.sourceKind = null;    // 'mic' | null
+    this.recordDest = null;    // MediaStreamAudioDestinationNode — the wet (post-effects) record tap
+    this.recordTapActive = false; // is that tap currently connected to masterGain?
+    this.playbackSource = null;   // AudioBufferSourceNode used for playback
   }
 
   /** Lazily create the context and load all worklet modules + wasm binary. */
@@ -49,6 +53,13 @@ export class AudioEngine {
     this.inputBus = this.ctx.createGain();
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = 0.9;
+
+    // Monitor gain sits BETWEEN masterGain and the speakers. The record tap is
+    // taken off masterGain (before this), so muting the monitor never changes
+    // what gets recorded — it only controls whether you HEAR yourself live.
+    this.monitorGain = this.ctx.createGain();
+    this.monitorGain.gain.value = this.monitorOn ? 1 : 0;
+    this.monitorGain.connect(this.ctx.destination);
 
     // Input level meter tap (parallel — does not affect the signal path)
     this.analyser = this.ctx.createAnalyser();
@@ -117,7 +128,13 @@ export class AudioEngine {
       prev = n;
     }
     prev.connect(this.masterGain);
-    this.masterGain.connect(this.ctx.destination);
+    // Speaker path runs through monitorGain (which stays wired to destination);
+    // the gain value — not a disconnect — is what mutes monitoring, so the graph
+    // always reaches a destination and the VU meter keeps updating.
+    this.masterGain.connect(this.monitorGain);
+    // A full rewire disconnects masterGain, which also drops the record tap —
+    // re-attach it so a recording survives adding/removing/reordering pedals.
+    if (this.recordTapActive && this.recordDest) this.masterGain.connect(this.recordDest);
 
     this.chain = [...nodes];
   }
@@ -142,23 +159,6 @@ export class AudioEngine {
     await this.ctx.resume();
   }
 
-  /** Decode an audio file and loop it through the chain. */
-  async loadFile(file) {
-    await this.init();
-    const arrayBuf = await file.arrayBuffer();
-    const audioBuf = await this.ctx.decodeAudioData(arrayBuf);
-    this.stopSources();
-
-    this.fileBuffer = audioBuf;
-    this.fileSource = this.ctx.createBufferSource();
-    this.fileSource.buffer = audioBuf;
-    this.fileSource.loop = true;
-    this.fileSource.connect(this.inputBus);
-    this.fileSource.start();
-    this.sourceKind = 'file';
-    await this.ctx.resume();
-  }
-
   stopSources() {
     if (this.micSource) {
       this.micSource.disconnect();
@@ -166,12 +166,82 @@ export class AudioEngine {
       this.micSource = null;
       this.micStream = null;
     }
-    if (this.fileSource) {
-      try { this.fileSource.stop(); } catch (_) {}
-      this.fileSource.disconnect();
-      this.fileSource = null;
-    }
     this.sourceKind = null;
+  }
+
+  /**
+   * Input monitoring — whether the live input is played back to the speakers so
+   * the user can hear themselves. Off by default (avoids feedback on the
+   * computer mic); turn on when monitoring through headphones / a guitar rig.
+   * This only changes the monitor gain, so recording is completely unaffected.
+   */
+  setMonitor(on) {
+    this.monitorOn = !!on;
+    if (!this.monitorGain || !this.ctx) return;   // remembered; applied at init()
+    // Short ramp instead of a hard 0↔1 jump so toggling doesn't click.
+    this.monitorGain.gain.setTargetAtTime(this.monitorOn ? 1 : 0, this.ctx.currentTime, 0.01);
+  }
+
+  /* ---------------- recording (wet / post-effects) ---------------- */
+
+  /**
+   * Start tapping the master output and return its MediaStream. The tap sits
+   * AFTER the pedal chain (masterGain), so whatever a recorder captures from
+   * this stream already has the chosen effects baked in — it is NOT re-applied
+   * on playback. The tap runs in parallel with the speakers, so it never alters
+   * what the user hears. The captured audio lives only in the caller's memory.
+   */
+  startRecordTap() {
+    if (!this.ctx) return null;
+    if (!this.recordDest) this.recordDest = this.ctx.createMediaStreamDestination();
+    this.masterGain.connect(this.recordDest);
+    this.recordTapActive = true;
+    return this.recordDest.stream;
+  }
+
+  /** Disconnect the wet tap. (Captured data is held by the caller, in RAM.) */
+  stopRecordTap() {
+    this.recordTapActive = false;
+    if (this.recordDest) {
+      try { this.masterGain.disconnect(this.recordDest); } catch (_) { /* already gone */ }
+    }
+  }
+
+  /* ---------------- playback (bypasses the pedal chain) ---------------- */
+
+  /** Decode recorded bytes into an AudioBuffer using this app's context. */
+  async decode(arrayBuffer) {
+    await this.init();
+    return this.ctx.decodeAudioData(arrayBuffer);
+  }
+
+  /**
+   * Play a buffer straight to the speakers, BYPASSING inputBus → pedals →
+   * masterGain. A wet recording is played back exactly as captured and is never
+   * sent through the effects a second time. `onended` fires when it finishes.
+   */
+  playBuffer(audioBuf, onended) {
+    this.stopPlayback();
+    const src = this.ctx.createBufferSource();
+    src.buffer = audioBuf;
+    src.connect(this.ctx.destination);
+    src.onended = () => {
+      if (this.playbackSource === src) this.playbackSource = null;
+      if (onended) onended();
+    };
+    this.playbackSource = src;
+    src.start();
+    this.ctx.resume();
+  }
+
+  /** Stop playback immediately if it is running. */
+  stopPlayback() {
+    if (this.playbackSource) {
+      const src = this.playbackSource;
+      this.playbackSource = null;
+      try { src.onended = null; src.stop(); } catch (_) {}
+      try { src.disconnect(); } catch (_) {}
+    }
   }
 
   /** Read the input level for the VU meter: returns { rms, peak } 0..1. */
