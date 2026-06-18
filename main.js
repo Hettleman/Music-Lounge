@@ -192,8 +192,14 @@ signupForm.addEventListener('submit', async (e) => {
     msg.textContent = '';
     closeModal('signup-modal');
   } else {
-    // Confirmation required — they'll be redirected back after clicking the link.
-    msg.textContent = 'Almost there! Check your email to confirm your account.';
+    // Confirmation required: route them to the Log In screen with a heads-up, so
+    // after they confirm via the email link they're already where they need to be.
+    msg.textContent = '';
+    closeModal('signup-modal');
+    const loginMsg = document.getElementById('login-msg');
+    loginMsg.classList.remove('error');
+    loginMsg.textContent = 'Almost there! Check your email to confirm your account, then log in.';
+    openModal('login-modal');
   }
 });
 
