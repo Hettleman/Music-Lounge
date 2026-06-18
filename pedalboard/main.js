@@ -483,7 +483,7 @@ if (!RECORD_SUPPORTED) {
   recLabel.textContent = 'recording unavailable';
 }
 
-// Erase the take when the user signs out (the pedalboard is members-gated).
+// Clear any in-memory recording when the user signs out (privacy hygiene).
 supabase.auth.onAuthStateChange((_event, session) => { if (!session?.user) clearRecording(); });
 // Erase it when the page is closed/backgrounded for unload.
 window.addEventListener('pagehide', clearRecording);

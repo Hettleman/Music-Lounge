@@ -388,29 +388,11 @@ navLogoutBtn.addEventListener('click', async () => {
   // onAuthStateChange fires SIGNED_OUT → UI updates.
 });
 
-// --- Members-only gating ---
-// Every app except the Fretboard Playground is marked `.gated` in the markup and
-// starts `.locked` (fail-closed). We only ever unlock when there is a real
-// Supabase session, and we re-lock the instant one disappears (sign-out, expiry,
-// a fresh visit with no stored session). Because the lock is recomputed purely
-// from the session — never from a separate flag — there is no way to reach the
-// content without being signed in: copying the link, signing out, or reloading
-// all land on the locked gate until a valid login restores the session.
-const gatedApps = document.querySelectorAll('.app-container.gated');
-function applyGate(session) {
-  const authed = !!session?.user;
-  gatedApps.forEach(app => app.classList.toggle('locked', !authed));
-  // Scale Practice's neck can only be measured once it's unlocked & visible.
-  if (typeof fitVisibleGuitars === 'function') fitVisibleGuitars();
-}
-
-// The "Create Account" / "Log In" buttons inside each gate box open the existing
-// auth modals.
-document.querySelectorAll('[data-gate-action]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    openModal(btn.dataset.gateAction === 'signup' ? 'signup-modal' : 'login-modal');
-  });
-});
+// --- Tool access ---
+// All five tools are open to everyone, no account needed. Auth is required only
+// to *save* (pedalboards and tunings); that's enforced server-side by Postgres
+// RLS and surfaced as a friendly "must be signed in" message by the save
+// handlers (see db.js, pedalboard/main.js, and tuner.js).
 
 // --- Keep the nav in sync with auth state ---
 function renderAuth(session) {
@@ -431,10 +413,9 @@ function renderAuth(session) {
 
 // Fires once on load with the current session, then on every sign-in/sign-out
 // (including the session created from an email-confirmation redirect) and on
-// token refresh / expiry. Both the nav and the gate are re-derived every time.
+// token refresh / expiry. The nav is re-derived every time.
 supabase.auth.onAuthStateChange((event, session) => {
   renderAuth(session);
-  applyGate(session);
 
   // Arriving from a password-reset email: Supabase establishes a short recovery
   // session and fires PASSWORD_RECOVERY. Prompt for the new password.
@@ -448,13 +429,10 @@ supabase.auth.onAuthStateChange((event, session) => {
   }
 });
 
-// Belt-and-suspenders: resolve the persisted session right away so a returning
-// signed-in user never sees a flash of the gate before the listener above fires.
-// (The gate stays locked until this confirms a real session — it never unlocks
-// on assumption.)
+// Resolve the persisted session right away so the nav reflects a returning
+// signed-in user immediately, before the listener above fires.
 supabase.auth.getSession().then(({ data }) => {
   renderAuth(data.session);
-  applyGate(data.session);
 });
 
 // ===== Nav tab switching =====
