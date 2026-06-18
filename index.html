@@ -8,7 +8,7 @@
   <!-- SEO + social preview. These drive the link card shown when the site is
        shared on LinkedIn, iMessage, etc. og:image / twitter:image must be
        ABSOLUTE URLs (the scrapers fetch them server-side, so CSP doesn't apply).
-       Swap /Music-Lounge-Favicon.png for a 1200x630 banner for a full-size card. -->
+       og-image.png is a 2400x1262 banner (1.91:1) for a full-size card. -->
   <meta name="description" content="A free, privacy-first suite of browser-based guitar tools: an interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard. No installs, all audio stays in your browser." />
   <meta name="theme-color" content="#7b7e2f" />
   <link rel="apple-touch-icon" href="/Music-Lounge-Favicon.png" />
@@ -18,14 +18,18 @@
   <meta property="og:title" content="Guitar Lounge — free in-browser guitar tools" />
   <meta property="og:description" content="Interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard — all running 100% in your browser, free." />
   <meta property="og:url" content="https://guitar-lounge.com/" />
-  <meta property="og:image" content="https://guitar-lounge.com/Music-Lounge-Favicon.png" />
+  <meta property="og:image" content="https://guitar-lounge.com/og-image.png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1262" />
+  <meta property="og:image:alt" content="Guitar Lounge — play, practice, plug in. Fretboard, scales, tuner, metronome, and pedal board in the browser." />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Guitar Lounge — free in-browser guitar tools" />
   <meta name="twitter:description" content="Interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard — all running 100% in your browser, free." />
-  <meta name="twitter:image" content="https://guitar-lounge.com/Music-Lounge-Favicon.png" />
+  <meta name="twitter:image" content="https://guitar-lounge.com/og-image.png" />
 
   <link rel="icon" type="image/png" href="/Music-Lounge-Favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="canonical" href="https://guitar-lounge.com/" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +44,7 @@
 
   <!-- ===== Top navigation bar ===== -->
   <nav id="app-nav">
-    <span class="site-title">Guitar Lounge</span>
+    <h1 class="site-title">Guitar Lounge</h1>
     <div class="nav-tabs">
       <button class="nav-tab active" data-app="music-lounge">Fretboard Playground</button>
       <button class="nav-tab" data-app="scale-practice">Scale Practice</button>
@@ -67,7 +71,7 @@
   <!-- ===== Guitar Lounge App ===== -->
   <div id="music-lounge-app" class="app-container ml-app">
 
-    <h1 class="logo">Fretboard Playground</h1>
+    <h2 class="logo">Fretboard Playground</h2>
     <div class="whole-guitar">
       <div class="guitar-body">
         <div class="body-detail"></div>
@@ -222,7 +226,7 @@
       </div>
     </div>
 
-    <h1 class="logo"> Scale Practice</h1>
+    <h2 class="logo"> Scale Practice</h2>
     <div class="whole-guitar">
       <div class="guitar-body">
         <div class="body-detail"></div>
@@ -294,7 +298,7 @@
 
     <button id="pb-help-btn" class="pb-help-btn">Instructions</button>
     <div id="app">
-      <h1 class="pb-logo">Pedal Board</h1>
+      <h2 class="pb-logo">Pedal Board</h2>
       <header id="top-bar">
         <section id="input-section">
           <div class="input-controls">
@@ -380,7 +384,7 @@
       </div>
     </div>
 
-    <h1 class="page-logo">Tuner</h1>
+    <h2 class="page-logo">Tuner</h2>
 
     <div class="tuner-stage">
     <button id="tuner-toggle" class="tuner-toggle">Start Tuner</button>
@@ -470,7 +474,7 @@
       </div>
     </div>
 
-    <h1 class="page-logo">Metronome</h1>
+    <h2 class="page-logo">Metronome</h2>
     <div class="metro-stage">
     <div class="metro-wrap">
 
@@ -852,6 +856,8 @@
 
         <h3>Contact</h3>
         <p>Questions about this policy or your data? Email <strong>contact@guitar-lounge.com</strong>.</p>
+
+        <p class="privacy-meta" style="margin-top:1.4em;">&copy; 2026 Guitar Lounge. All rights reserved.</p>
       </div>
       <button class="site-modal-close" data-modal="privacy-modal">Close</button>
     </div>
