@@ -51,9 +51,10 @@ body {
 .site-title {
   font-family: 'Fascinate Inline', cursive;
   font-size: 22px;
+  font-weight: 400;        /* keep the wordmark's look now that it's an <h1> */
   color: #fff;
   letter-spacing: 1.5px;
-  margin-right: 8px;
+  margin: 0 8px 0 0;       /* zero the default <h1> vertical margin */
   padding-right: 10px;
   border-right: 1px solid rgba(255,255,255,0.3);
   white-space: nowrap;

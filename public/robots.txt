@@ -4,3 +4,5 @@ User-agent: *
 Allow: /
 
 # There is no server-side admin area or API on this origin (auth is handled by Supabase).
+
+Sitemap: https://guitar-lounge.com/sitemap.xml
