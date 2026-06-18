@@ -25,7 +25,7 @@ import { supabase } from './supabase.js';
 // before we make a request; the DB (RLS + user_id default) is the real gate.
 async function ensureSignedIn() {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.user) throw new Error('You must be signed in.');
+  if (!session?.user) throw new Error('Please sign in first.');
 }
 
 function cleanName(name) {
