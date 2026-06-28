@@ -27,3 +27,6 @@ Thumbs.db
 .claude/
 
 TODO.txt
+
+# FUSE filesystem ghost files (transient, never commit)
+.fuse_hidden*
