@@ -289,12 +289,18 @@ monitorToggle.addEventListener('change', () => {
  *
  * Privacy / security model:
  *   - Never persisted: no Supabase/DB write, no file download, no localStorage,
- *     no blob: URL, no network request. It exists only in this tab's memory.
+ *     no network request. It exists only in this tab's memory.
  *   - Therefore only the person at this session can hear it; nothing leaves the
  *     browser for anyone else to fetch.
  *   - Wiped on sign-out, on page close/hide, and whenever a new take starts.
- *   - Playback decodes the Blob through the AudioContext (not a media element),
- *     so the strict CSP needs no change (no `media-src blob:`).
+ *   - Playback uses a short-lived object URL (`URL.createObjectURL`) on an
+ *     HTMLAudioElement, revoked the instant playback ends. This is required on
+ *     iOS: after getUserMedia, the AudioContext output is routed to the silent
+ *     earpiece, so a media element (loud media route) is the only reliable way
+ *     to hear a take back. The object URL is same-origin and tab-scoped — it is
+ *     just an in-memory handle to the Blob, not a copy on disk or network — so
+ *     the take still never leaves this tab. The strict CSP carries `media-src
+ *     blob:` for exactly (and only) this.
  *   - Recording is capped to bound memory and auto-stops at the cap.
  *   - We can't defend against malware/devtools/extensions already running on the
  *     user's own machine — no website can — but nothing here widens that surface.
@@ -315,6 +321,8 @@ let isPlaying = false;
 let recTimerId = null;
 let recCapId = null;
 let recStartedAt = 0;
+let playbackAudioEl = null;       // HTMLAudioElement used for playback (iOS-safe route)
+let playbackObjectUrl = null;     // object URL backing it; revoked the moment playback ends
 
 function pickRecorderMime() {
   const prefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
@@ -419,23 +427,67 @@ function stopRecording() {
   }
 }
 
+/* Tear down the playback element and revoke its object URL. Idempotent, so it's
+ * safe to call from onended, stop, clear, or an error path. */
+function teardownPlaybackEl() {
+  if (playbackAudioEl) {
+    const el = playbackAudioEl;
+    playbackAudioEl = null;
+    el.onended = null;
+    el.onerror = null;
+    try { el.pause(); } catch (_) {}
+    try { el.removeAttribute('src'); el.load(); } catch (_) {}
+  }
+  if (playbackObjectUrl) {
+    try { URL.revokeObjectURL(playbackObjectUrl); } catch (_) {}
+    playbackObjectUrl = null;
+  }
+}
+
 async function startPlayback() {
   if (!recordedBlob || isRecording || isPlaying) return;
   // Turn the mic (or file) OFF during playback so live input isn't heard over it.
   if (engine.sourceKind) { engine.stopSources(); updateSourceUI(); }
+
+  // Play through an HTMLAudioElement (object URL) rather than the Web Audio
+  // graph. On iOS, once a page has used getUserMedia the AudioContext output is
+  // routed to the quiet earpiece, so a buffer played via ctx.destination is
+  // silent; a media element uses the normal (loud) media route and is immune to
+  // this. The object URL is same-origin, tab-scoped, and revoked the instant
+  // playback ends — the take still lives only in this tab's RAM (never disk or
+  // network). This is why the CSP carries `media-src blob:`.
+  teardownPlaybackEl();
   try {
-    const buf = await engine.decode(await recordedBlob.arrayBuffer());
-    isPlaying = true;
-    recLabel.textContent = '▶ playing…';
-    setStatus('playing your recording (effects already baked in)');
-    updateRecUI();
-    engine.playBuffer(buf, () => {
+    playbackObjectUrl = URL.createObjectURL(recordedBlob);
+    const el = new Audio();
+    el.preload = 'auto';
+    el.setAttribute('playsinline', '');   // iOS: don't yank playback into fullscreen
+    playbackAudioEl = el;
+
+    el.onended = () => {
+      if (playbackAudioEl !== el) return; // superseded by a newer take/action
+      teardownPlaybackEl();
       isPlaying = false;
       recLabel.textContent = 'recording ready';
       setStatus('playback finished');
       updateRecUI();
-    });
+    };
+    el.onerror = () => {
+      if (playbackAudioEl !== el) return;
+      teardownPlaybackEl();
+      isPlaying = false;
+      setStatus('could not play recording');
+      updateRecUI();
+    };
+
+    el.src = playbackObjectUrl;
+    isPlaying = true;
+    recLabel.textContent = '▶ playing…';
+    setStatus('playing your recording (effects already baked in)');
+    updateRecUI();
+    await el.play();                       // PLAY tap is a user gesture, so iOS allows this
   } catch (err) {
+    teardownPlaybackEl();
     isPlaying = false;
     setStatus(`could not play recording: ${err.message}`);
     updateRecUI();
@@ -444,7 +496,7 @@ async function startPlayback() {
 
 function stopPlayback() {
   if (!isPlaying) return;
-  engine.stopPlayback();
+  teardownPlaybackEl();
   isPlaying = false;
   recLabel.textContent = 'recording ready';
   setStatus('playback stopped');
@@ -461,6 +513,7 @@ function clearRecording() {
     mediaRecorder.onstop = null;
     if (mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (_) {} }
   }
+  teardownPlaybackEl();
   engine.stopPlayback();
   engine.stopRecordTap();
   if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
