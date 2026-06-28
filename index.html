@@ -70,33 +70,79 @@
 
   <!-- ===== Home / landing page ===== -->
   <div id="home-app" class="app-container home-app">
+    <h2 class="home-logo">Guitar Lounge</h2>
     <div class="home-stage">
-      <header class="home-hero">
-        <h2 class="home-title">Guitar Lounge</h2>
-        <p class="home-tagline">A free, privacy-first suite of guitar tools — everything runs right in your browser, no installs and no audio ever leaves your device. Pick a tool to get started.</p>
-      </header>
+      <div class="home-content">
+        <p class="home-eyebrow">Your online practice room</p>
+        <h2 class="home-title">Play.<br>Practice.<br>Plug in.</h2>
+        <p class="home-tagline">Fretboard, scales, tuner, metronome &amp; pedal board — your whole guitar setup, right in the browser.</p>
 
-      <div class="home-grid">
-        <button type="button" class="home-card" data-app="music-lounge">
-          <span class="home-card-name">Fretboard Playground</span>
-          <span class="home-card-desc">Click notes on the fretboard to build chords, add a capo, and hear them strummed.</span>
-        </button>
-        <button type="button" class="home-card" data-app="scale-practice">
-          <span class="home-card-name">Scale Practice</span>
-          <span class="home-card-desc">Light up any scale across the whole neck, by note name or scale degree.</span>
-        </button>
-        <button type="button" class="home-card" data-app="tuner">
-          <span class="home-card-name">Tuner</span>
-          <span class="home-card-desc">A chromatic tuner with standard and custom tunings, using your mic.</span>
-        </button>
-        <button type="button" class="home-card" data-app="metronome">
-          <span class="home-card-name">Metronome</span>
-          <span class="home-card-desc">Keep time with adjustable tempo, tap tempo, and time signatures.</span>
-        </button>
-        <button type="button" class="home-card" data-app="pedalboard">
-          <span class="home-card-name">Pedal Board</span>
-          <span class="home-card-desc">Build a live effects chain — distortion, delay, reverb and more — and record yourself.</span>
-        </button>
+        <div class="home-tiles">
+          <button type="button" class="home-tile tile-fretboard" data-app="music-lounge">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg>
+            </span>
+            <span class="home-tile-label">Fretboard</span>
+          </button>
+          <button type="button" class="home-tile tile-scales" data-app="scale-practice">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="11.5" cy="13.5" r="2"/><circle cx="16" cy="9.5" r="2"/><circle cx="19.5" cy="6" r="1.7"/></svg>
+            </span>
+            <span class="home-tile-label">Scales</span>
+          </button>
+          <button type="button" class="home-tile tile-tuner" data-app="tuner">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="15.5" y2="9.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.7"/></svg>
+            </span>
+            <span class="home-tile-label">Tuner</span>
+          </button>
+          <button type="button" class="home-tile tile-metronome" data-app="metronome">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l6 16H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="7.5" x2="15.5" y2="15" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="home-tile-label">Metronome</span>
+          </button>
+          <button type="button" class="home-tile tile-pedals" data-app="pedalboard">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="9" r="2" fill="#fff"/><rect x="9" y="14.5" width="6" height="3" rx="1.5" fill="#fff"/></svg>
+            </span>
+            <span class="home-tile-label">Pedals</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-art" aria-hidden="true">
+        <!-- Same realistic guitar as the Scale Practice page (minus the fret
+             numbers / scale-note overlay). Wrapped in .ml-app so its scoped
+             styles in music-lounge/styles.css apply here too. -->
+        <div class="ml-app home-guitar">
+          <div class="whole-guitar">
+            <div class="guitar-body">
+              <div class="body-detail"></div>
+            </div>
+            <div class="headstock-triangle"></div>
+            <div class="headstock-rectangle"></div>
+            <div class="fretboard">
+              <div class="nut"></div>
+              <div class="frets">
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+              </div>
+              <div class="dots">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+              <div class="strings">
+                <div class="string"></div><div class="string"></div><div class="string"></div>
+                <div class="string"></div><div class="string"></div><div class="string"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
