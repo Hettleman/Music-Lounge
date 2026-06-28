@@ -31,12 +31,23 @@
 /* The toolbar itself sits on the plain page background - only the title banner
    above is olive (matching the header height on every other page). The pedal
    tray gets its own little wood shelf; the MIC controls do not. */
+/* The mic box (left) and pedal tray (right) sit on one row and are inset by
+   the same amount as the pedal board below them, so the mic box's left edge
+   lines up with the board's left edge and the tray's right edge lines up with
+   the board's right edge. The inset = board-area side padding (14px) + the
+   fixed IN→/→OUT label width (58px) + the board-area gap (10px) = 82px.
+   As the window shrinks and the tray reaches the mic box, the tray shrinks and
+   its pedals wrap onto additional rows beside the mic box (it does not drop
+   below) - that is why the top bar is nowrap: it keeps both boxes on one row so
+   the tray shrinks instead of wrapping to a new line, and the tray itself
+   wraps its pedals. The phone layout (<=640px) re-enables wrap to stack the
+   tray under the mic box. */
 .pb-app #top-bar {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 18px;
-  padding: 14px 22px;
+  padding: 14px 82px;
   background: transparent;
   min-height: 110px;
 }
@@ -182,12 +193,15 @@
 
 .pb-app #pedal-tray {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  justify-self: end;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
   gap: 12px;
   z-index: 1;
-  overflow-x: auto;
+  overflow: visible;
   padding: 10px 14px;
   border-radius: 12px;
   background: linear-gradient(180deg, #4a3519 0%, #3a2a12 100%);
@@ -252,12 +266,18 @@
 
 .pb-app #signal-label-in,
 .pb-app #signal-label-out {
+  /* Fixed width so the board's left/right edges sit at a known inset that the
+     top bar mirrors (see #top-bar). */
+  width: 58px;
+  flex: 0 0 58px;
   font-size: 11px;
   font-family: var(--ui-font);
   letter-spacing: 2px;
   color: rgba(80, 55, 20, 0.55);
   white-space: nowrap;
 }
+.pb-app #signal-label-in  { text-align: right; }
+.pb-app #signal-label-out { text-align: left; }
 
 .pb-app #pedal-board {
   flex: 1;
@@ -459,21 +479,22 @@
 
   .pb-app #top-bar {
     gap: 10px;
-    padding: 10px 14px;
+    padding: 10px 82px;   /* keep the board-aligned side inset */
     min-height: 90px;
   }
 }
 
 @media (max-width: 640px) {
-  .pb-app #top-bar {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-  }
-
+  /* Phone layout: stack the mic box and tray full-width, pedals left-aligned
+     (unchanged from before). */
+  .pb-app #top-bar { flex-wrap: wrap; }   /* allow the tray to stack below */
+  .pb-app #input-section { width: 100%; }
   .pb-app #pedal-tray {
-    grid-column: 1 / -1;
-    justify-self: stretch;
+    width: 100%;
+    margin-left: 0;
     justify-content: flex-start;
+    flex-wrap: nowrap;     /* phone tray scrolls sideways, as before */
+    overflow-x: auto;
   }
 }
 
@@ -606,7 +627,7 @@
   /* Stack IN → board → OUT and keep the board compact. */
   .pb-app #board-area { flex-wrap: wrap; gap: 4px; padding: 0 10px 12px; }
   .pb-app #signal-label-in,
-  .pb-app #signal-label-out { width: 100%; text-align: center; }
+  .pb-app #signal-label-out { flex: 0 0 100%; width: 100%; text-align: center; }
   .pb-app #pedal-board { min-height: 150px; width: 100%; padding: 16px; gap: 14px; }
   .pb-app #board-hint { font-size: 14px; }
   .pb-app .pedal { width: 120px; }
