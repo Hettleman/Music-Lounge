@@ -1,4 +1,4 @@
-# Guitar Lounge — public marketing/tools site.
+# Guitar Lounge - public marketing/tools site.
 # Everything here is client-side and public; nothing sensitive to hide from crawlers.
 User-agent: *
 Allow: /

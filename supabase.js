@@ -1,4 +1,4 @@
-// supabase.js — shared Supabase client (browser, anon/publishable key)
+// supabase.js - shared Supabase client (browser, anon/publishable key)
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;

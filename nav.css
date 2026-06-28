@@ -2,7 +2,7 @@
 :root {
   /* Playful but readable UI font shared across the apps */
   --ui-font: 'Fredoka', 'Trebuchet MS', sans-serif;
-  /* Page-title banner — identical size on every page; the font shrinks on
+  /* Page-title banner - identical size on every page; the font shrinks on
      narrow screens but the banner div keeps the same fixed height everywhere */
   --page-header-h: 72px;
   /* sized so the longest title ("Fretboard Playground") fits with margin;
@@ -73,7 +73,7 @@ body {
   overflow: hidden;
 }
 
-/* Page-title banner — same olive header bar as the other pages
+/* Page-title banner - same olive header bar as the other pages
    (height/size from the shared --page-header-* vars), but in the top-left
    wordmark's font instead of Major Mono Display. */
 .home-logo {
@@ -211,7 +211,7 @@ body {
 }
 
 @media (max-width: 980px) {
-  /* Too narrow to fit the full-size guitar beside the text — hide it rather
+  /* Too narrow to fit the full-size guitar beside the text - hide it rather
      than shrink it or stack it below. */
   .home-art { display: none; }
   .home-content { flex: 1 1 100%; }
@@ -354,7 +354,7 @@ body {
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease;
-  /* "Log In" — ghost button */
+  /* "Log In" - ghost button */
   color: #fff;
   background: transparent;
   border: 1.5px solid rgba(255, 255, 255, 0.55);
@@ -364,7 +364,7 @@ body {
   border-color: #fff;
 }
 
-/* "Sign Up" — filled button */
+/* "Sign Up" - filled button */
 .nav-auth-btn.primary {
   color: olive;
   background: #f3ecd8;
@@ -710,7 +710,7 @@ body {
 /* =====================================================================
    MOBILE / PHONE LAYOUT
    Everything below lives inside max-width media queries, so desktop
-   rendering is byte-for-byte unchanged — these rules simply don't apply
+   rendering is byte-for-byte unchanged - these rules simply don't apply
    above the breakpoint. Shared nav, auth modals, and form sizing only.
    Per-tool mobile rules live in each tool's own stylesheet.
    ===================================================================== */

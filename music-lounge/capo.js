@@ -72,7 +72,7 @@ function getTouchedStringsByWidth(width) {
 }
 
 // Drag logic is shared between mouse (desktop) and touch (mobile) via these
-// helpers, so the desktop behavior is identical — touch just feeds the same
+// helpers, so the desktop behavior is identical - touch just feeds the same
 // functions the finger's coordinates.
 function beginDrag(clientX, clientY) {
   isDragging = true;
@@ -164,12 +164,12 @@ function moveDrag(clientX, clientY) {
   }
 }
 
-// Mouse (desktop) — unchanged behavior, routed through the shared helpers.
+// Mouse (desktop) - unchanged behavior, routed through the shared helpers.
 box.addEventListener('mousedown', (e) => beginDrag(e.clientX, e.clientY));
 document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
 document.addEventListener('mouseup', endDrag);
 
-// Touch (mobile) — mirrors the mouse drag. preventDefault during an active
+// Touch (mobile) - mirrors the mouse drag. preventDefault during an active
 // drag stops the page scrolling out from under the capo.
 box.addEventListener('touchstart', (e) => {
   const t = e.touches[0];
