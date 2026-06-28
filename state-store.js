@@ -1,12 +1,12 @@
-// state-store.js — preserve which tool you're on + your unsaved work across a
+// state-store.js - preserve which tool you're on + your unsaved work across a
 // full-page auth redirect (Google OAuth returns to the site origin, which
 // reloads the page and would otherwise reset every tool to its defaults).
 //
 // Security model is UNCHANGED by this file:
-//   * The snapshot is written ONLY to sessionStorage — this tab, this session,
+//   * The snapshot is written ONLY to sessionStorage - this tab, this session,
 //     wiped automatically when the tab closes. It is never sent to the server,
 //     the database, or any third party, and it is read back exactly once.
-//   * It holds NO personal data — just UI choices (selected scale, knob values,
+//   * It holds NO personal data - just UI choices (selected scale, knob values,
 //     which tab was open, etc.). Each tool clamps/validates its own restore
 //     input (e.g. PedalBoard.loadBoard skips unknown pedal types and clamps
 //     knob ranges; the fretboard only accepts notes from its fixed allow-list).
@@ -35,7 +35,7 @@ function captureState(activeApp) {
 export function saveSnapshot(activeApp) {
   try {
     sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify(captureState(activeApp)));
-  } catch (_) { /* storage unavailable — silently skip, nothing breaks */ }
+  } catch (_) { /* storage unavailable - silently skip, nothing breaks */ }
 }
 
 /** Read and remove the snapshot (one-shot). Returns null if none/invalid. */

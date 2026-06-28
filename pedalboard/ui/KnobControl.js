@@ -1,5 +1,5 @@
 /**
- * KnobControl — canvas-drawn rotary knob.
+ * KnobControl - canvas-drawn rotary knob.
  *
  * Interaction: drag vertically to adjust (up = increase), double-click to
  * reset to default. The knob sweeps 270° from 7:30 (min) to 4:30 (max),
@@ -12,11 +12,11 @@ const SWEEP = 1.5 * Math.PI;          // 270° of travel
 export class KnobControl {
   /**
    * @param {object} opts
-   *   label     – text under the knob
-   *   min, max  – value range
-   *   value     – initial value
-   *   format    – value → display string
-   *   onChange  – called with the new value while dragging
+   *   label     - text under the knob
+   *   min, max  - value range
+   *   value     - initial value
+   *   format    - value → display string
+   *   onChange  - called with the new value while dragging
    */
   constructor({ label, min, max, value, format, onChange }) {
     this.min = min;

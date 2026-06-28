@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guitar Lounge — free in-browser guitar tools</title>
+
+  <!-- SEO + social preview. These drive the link card shown when the site is
+       shared on LinkedIn, iMessage, etc. og:image / twitter:image must be
+       ABSOLUTE URLs (the scrapers fetch them server-side, so CSP doesn't apply).
+       og-image.png is a 2400x1262 banner (1.91:1) for a full-size card. -->
+  <meta name="description" content="A free, privacy-first suite of browser-based guitar tools: an interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard. No installs, all audio stays in your browser." />
+  <meta name="theme-color" content="#7b7e2f" />
+  <link rel="apple-touch-icon" href="/Music-Lounge-Favicon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Guitar Lounge" />
+  <meta property="og:title" content="Guitar Lounge — free in-browser guitar tools" />
+  <meta property="og:description" content="Interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard — all running 100% in your browser, free." />
+  <meta property="og:url" content="https://guitar-lounge.com/" />
+  <meta property="og:image" content="https://guitar-lounge.com/og-image.png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1262" />
+  <meta property="og:image:alt" content="Guitar Lounge — play, practice, plug in. Fretboard, scales, tuner, metronome, and pedal board in the browser." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Guitar Lounge — free in-browser guitar tools" />
+  <meta name="twitter:description" content="Interactive fretboard, scale practice, chromatic tuner, metronome, and a real-time effects pedalboard — all running 100% in your browser, free." />
+  <meta name="twitter:image" content="https://guitar-lounge.com/og-image.png" />
+
+  <link rel="icon" type="image/png" href="/Music-Lounge-Favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="canonical" href="https://guitar-lounge.com/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fascinate+Inline&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Cloudflare Turnstile (bot/CAPTCHA protection). Renders explicitly from main.js
+       once the form widgets exist; onloadTurnstileCallback is defined there. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script>
+</head>
+<body>
+
+  <!-- ===== Top navigation bar ===== -->
+  <nav id="app-nav">
+    <button type="button" id="site-title" class="site-title" title="Go to home">Guitar Lounge</button>
+    <div class="nav-tabs">
+      <button class="nav-tab" data-app="music-lounge">Fretboard Playground</button>
+      <button class="nav-tab" data-app="scale-practice">Scale Practice</button>
+      <button class="nav-tab" data-app="tuner">Tuner</button>
+      <button class="nav-tab" data-app="metronome">Metronome</button>
+      <button class="nav-tab" data-app="pedalboard">Pedal Board</button>
+      <!-- Mobile-only "more tabs →" cue; display:none on desktop (so the tab
+           spacing is unchanged). Toggled by main.js as the strip scrolls. -->
+      <span class="nav-more-cue" aria-hidden="true">›</span>
+    </div>
+  
+
+    <div class="nav-auth">
+      <!-- Logged-out state -->
+      <button id="nav-login-btn" class="nav-auth-btn">Log In</button>
+      <button id="nav-signup-btn" class="nav-auth-btn primary">Sign Up</button>
+
+      <!-- Logged-in state (toggled by auth state in main.js) -->
+      <button id="nav-account-btn" class="nav-user nav-user-btn hidden" aria-haspopup="dialog" aria-controls="account-modal"></button>
+      <button id="nav-logout-btn" class="nav-auth-btn hidden">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ===== Home / landing page ===== -->
+  <div id="home-app" class="app-container home-app">
+    <h2 class="home-logo">Guitar Lounge</h2>
+    <div class="home-stage">
+      <div class="home-content">
+        <p class="home-eyebrow">Your online practice room</p>
+        <h2 class="home-title">Play.<br>Practice.<br>Plug in.</h2>
+        <p class="home-tagline">Fretboard, scales, tuner, metronome &amp; pedal board. Your whole guitar setup, right in the browser.</p>
+
+        <div class="home-tiles">
+          <button type="button" class="home-tile tile-fretboard" data-app="music-lounge">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg>
+            </span>
+            <span class="home-tile-label">Fretboard</span>
+          </button>
+          <button type="button" class="home-tile tile-scales" data-app="scale-practice">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="11.5" cy="13.5" r="2"/><circle cx="16" cy="9.5" r="2"/><circle cx="19.5" cy="6" r="1.7"/></svg>
+            </span>
+            <span class="home-tile-label">Scales</span>
+          </button>
+          <button type="button" class="home-tile tile-tuner" data-app="tuner">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="15.5" y2="9.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.7"/></svg>
+            </span>
+            <span class="home-tile-label">Tuner</span>
+          </button>
+          <button type="button" class="home-tile tile-metronome" data-app="metronome">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l6 16H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="7.5" x2="15.5" y2="15" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="home-tile-label">Metronome</span>
+          </button>
+          <button type="button" class="home-tile tile-pedals" data-app="pedalboard">
+            <span class="home-tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="9" r="2" fill="#fff"/><rect x="9" y="14.5" width="6" height="3" rx="1.5" fill="#fff"/></svg>
+            </span>
+            <span class="home-tile-label">Pedals</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-art" aria-hidden="true">
+        <!-- Same realistic guitar as the Scale Practice page (minus the fret
+             numbers / scale-note overlay). Wrapped in .ml-app so its scoped
+             styles in music-lounge/styles.css apply here too. -->
+        <div class="ml-app home-guitar">
+          <div class="whole-guitar">
+            <div class="guitar-body">
+              <div class="body-detail"></div>
+            </div>
+            <div class="headstock-triangle"></div>
+            <div class="headstock-rectangle"></div>
+            <div class="fretboard">
+              <div class="nut"></div>
+              <div class="frets">
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+                <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+              </div>
+              <div class="dots">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+              <div class="strings">
+                <div class="string"></div><div class="string"></div><div class="string"></div>
+                <div class="string"></div><div class="string"></div><div class="string"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Guitar Lounge App ===== -->
+  <div id="music-lounge-app" class="app-container ml-app hidden">
+
+    <h2 class="logo">Fretboard Playground</h2>
+    <div class="whole-guitar">
+      <div class="guitar-body">
+        <div class="body-detail"></div>
+      </div>
+      <div class="headstock-triangle"></div>
+      <div class="headstock-rectangle"></div>
+      <div class="fretboard">
+        <span class="mute-btn" data-string="1">✕</span>
+        <span class="mute-btn" data-string="2">✕</span>
+        <span class="mute-btn" data-string="3">✕</span>
+        <span class="mute-btn" data-string="4">✕</span>
+        <span class="mute-btn" data-string="5">✕</span>
+        <span class="mute-btn" data-string="6">✕</span>
+        <div class="nut"></div>
+        <div id="capo"></div>
+        <div class="frets">
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+        </div>
+        <div class="dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+        <div class="strings">
+          <div class="string"></div><div class="string"></div><div class="string"></div>
+          <div class="string"></div><div class="string"></div><div class="string"></div>
+        </div>
+        <div class="E-notes">
+          <span class="e" data-string="1"></span><span class="e" data-string="1"></span>
+          <span class="e" data-string="2"></span><span class="e" data-string="3"></span>
+          <span class="e" data-string="3"></span><span class="e" data-string="4"></span>
+          <span class="e" data-string="5"></span><span class="e" data-string="6"></span>
+          <span class="e" data-string="6"></span>
+        </div>
+        <div class="F-notes">
+          <span class="f" data-string="1"></span><span class="f" data-string="1"></span>
+          <span class="f" data-string="2"></span><span class="f" data-string="3"></span>
+          <span class="f" data-string="3"></span><span class="f" data-string="4"></span>
+          <span class="f" data-string="5"></span><span class="f" data-string="6"></span>
+          <span class="f" data-string="6"></span>
+        </div>
+        <div class="F-notes">
+          <span class="fs" data-string="1"></span><span class="fs" data-string="1"></span>
+          <span class="fs" data-string="2"></span><span class="fs" data-string="3"></span>
+          <span class="fs" data-string="4"></span><span class="fs" data-string="5"></span>
+          <span class="fs" data-string="6"></span><span class="fs" data-string="6"></span>
+        </div>
+        <div class="G-notes">
+          <span class="g" data-string="1"></span><span class="g" data-string="1"></span>
+          <span class="g" data-string="2"></span><span class="g" data-string="3"></span>
+          <span class="g" data-string="4"></span><span class="g" data-string="4"></span>
+          <span class="g" data-string="5"></span><span class="g" data-string="6"></span>
+          <span class="g" data-string="6"></span>
+        </div>
+        <div class="Gs-notes">
+          <span class="gs" data-string="1"></span><span class="gs" data-string="2"></span>
+          <span class="gs" data-string="3"></span><span class="gs" data-string="4"></span>
+          <span class="gs" data-string="4"></span><span class="gs" data-string="5"></span>
+          <span class="gs" data-string="6"></span>
+        </div>
+        <div class="A-notes">
+          <span class="a" data-string="1"></span><span class="a" data-string="2"></span>
+          <span class="a" data-string="2"></span><span class="a" data-string="3"></span>
+          <span class="a" data-string="4"></span><span class="a" data-string="4"></span>
+          <span class="a" data-string="5"></span><span class="a" data-string="6"></span>
+        </div>
+        <div class="As-notes">
+          <span class="as" data-string="1"></span><span class="as" data-string="2"></span>
+          <span class="as" data-string="2"></span><span class="as" data-string="3"></span>
+          <span class="as" data-string="4"></span><span class="as" data-string="4"></span>
+          <span class="as" data-string="5"></span><span class="as" data-string="6"></span>
+        </div>
+        <div class="B-notes">
+          <span class="b" data-string="1"></span><span class="b" data-string="2"></span>
+          <span class="b" data-string="2"></span><span class="b" data-string="3"></span>
+          <span class="b" data-string="4"></span><span class="b" data-string="5"></span>
+          <span class="b" data-string="5"></span><span class="b" data-string="6"></span>
+        </div>
+        <div class="C-notes">
+          <span class="c" data-string="1"></span><span class="c" data-string="2"></span>
+          <span class="c" data-string="2"></span><span class="c" data-string="3"></span>
+          <span class="c" data-string="4"></span><span class="c" data-string="5"></span>
+          <span class="c" data-string="5"></span><span class="c" data-string="6"></span>
+        </div>
+        <div class="Cs-notes">
+          <span class="cs" data-string="1"></span><span class="cs" data-string="2"></span>
+          <span class="cs" data-string="3"></span><span class="cs" data-string="4"></span>
+          <span class="cs" data-string="5"></span><span class="cs" data-string="5"></span>
+          <span class="cs" data-string="6"></span>
+        </div>
+        <div class="D-notes">
+          <span class="d" data-string="1"></span><span class="d" data-string="2"></span>
+          <span class="d" data-string="3"></span><span class="d" data-string="3"></span>
+          <span class="d" data-string="4"></span><span class="d" data-string="5"></span>
+          <span class="d" data-string="5"></span><span class="d" data-string="6"></span>
+        </div>
+        <div class="Ds-notes">
+          <span class="ds" data-string="1"></span><span class="ds" data-string="2"></span>
+          <span class="ds" data-string="3"></span><span class="ds" data-string="3"></span>
+          <span class="ds" data-string="4"></span><span class="ds" data-string="5"></span>
+          <span class="ds" data-string="6"></span>
+        </div>
+        <div class="fret-markers">
+          <span class="fret-num fret-num-3">3</span>
+          <span class="fret-num fret-num-5">5</span>
+          <span class="fret-num fret-num-7">7</span>
+          <span class="fret-num fret-num-9">9</span>
+          <span class="fret-num fret-num-12">12</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="ml-help-btn" id="ml-help-btn">Instructions</button>
+
+    <div class="Display">
+      <div class="top-part">CHORD</div>
+      <div class="String-Notes">
+        <div class="String-Text">Notes</div>
+        <div class="String-1-Note">E</div>
+        <div class="String-2-Note">A</div>
+        <div class="String-3-Note">D</div>
+        <div class="String-4-Note">G</div>
+        <div class="String-5-Note">B</div>
+        <div class="String-6-Note">e</div>
+      </div>
+      <div class="chord-section-label">CHORD:</div>
+      <div id="chord-label-text" class="Chord"></div>
+      <div class="strum">STRUM</div>
+    </div>
+    <div class="clear-btn">CLEAR</div>
+
+  </div>
+
+  <!-- ===== Scale Practice App ===== -->
+  <div id="scale-practice-app" class="app-container ml-app sp-app hidden">
+
+    <h2 class="logo"> Scale Practice</h2>
+    <div class="whole-guitar">
+      <div class="guitar-body">
+        <div class="body-detail"></div>
+      </div>
+      <div class="headstock-triangle"></div>
+      <div class="headstock-rectangle"></div>
+      <div class="fretboard">
+        <div class="nut"></div>
+        <div class="frets">
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+          <div class="fret"></div><div class="fret"></div><div class="fret"></div>
+        </div>
+        <div class="dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+        <div class="strings">
+          <div class="string"></div><div class="string"></div><div class="string"></div>
+          <div class="string"></div><div class="string"></div><div class="string"></div>
+        </div>
+        <!-- Scale note dots injected by scale.js -->
+        <div class="sp-notes"></div>
+        <div class="fret-markers">
+          <span class="fret-num fret-num-3">3</span>
+          <span class="fret-num fret-num-5">5</span>
+          <span class="fret-num fret-num-7">7</span>
+          <span class="fret-num fret-num-9">9</span>
+          <span class="fret-num fret-num-12">12</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp-panel">
+      <div class="sp-panel-title">SCALE</div>
+      <label class="sp-field-label" for="sp-root">Root Note</label>
+      <select id="sp-root" class="sp-select"></select>
+      <label class="sp-field-label" for="sp-scale">Scale Type</label>
+      <select id="sp-scale" class="sp-select"></select>
+      <label class="sp-field-label" for="sp-label">Labels</label>
+      <select id="sp-label" class="sp-select">
+        <option value="notes" selected>Note names</option>
+        <option value="degrees">Scale degrees</option>
+      </select>
+      <div class="sp-hint">Pick a root note and a scale to light up the fretboard.</div>
+    </div>
+
+  </div>
+
+  <!-- ===== PedalBoard App ===== -->
+  <div id="pedalboard-app" class="app-container pb-app hidden">
+
+    <button id="pb-help-btn" class="pb-help-btn">Instructions</button>
+    <div id="app">
+      <h2 class="pb-logo">Pedal Board</h2>
+      <header id="top-bar">
+        <section id="input-section">
+          <div class="input-controls">
+            <button id="mic-btn" class="input-btn" title="Use guitar / microphone input">
+              <span class="dot"></span> MIC
+            </button>
+            <button id="stop-btn" class="input-btn" title="Stop input" disabled>■</button>
+            <label id="monitor-toggle-wrap" class="monitor-toggle"
+                   title="Input monitoring: hear yourself live through your headphones/speakers. Turn ON when a guitar is plugged in; leave OFF for the computer mic to avoid the delayed echo. Recording captures your effects either way.">
+              <input type="checkbox" id="monitor-toggle" />
+              <span class="monitor-track" aria-hidden="true"><span class="monitor-thumb"></span></span>
+              <span class="monitor-text">Monitor</span>
+            </label>
+          </div>
+          <div class="meter-wrap">
+            <canvas id="vu-meter" width="220" height="20"></canvas>
+            <span id="input-label">no input</span>
+          </div>
+
+          <!-- Record / play back the WET (post-effects) signal. The capture is
+               the output of the pedal chain, so the effects are baked into the
+               recording; playback bypasses the chain and is never re-processed.
+               The clip lives only in this tab's memory (never the DB, a file, or
+               the network) and is wiped on sign-out or page close. -->
+          <div class="record-controls">
+            <button id="rec-btn" class="input-btn" title="Record your sound with the effects applied">
+              <span class="dot"></span><span class="rec-text">REC</span>
+            </button>
+            <button id="play-btn" class="input-btn" title="Play back your recording" disabled>▶ PLAY</button>
+            <span id="rec-label">no recording</span>
+          </div>
+          <p class="headphones-hint">🎧 Turn on <strong>Monitor</strong> to hear yourself live — use headphones to avoid feedback.</p>
+
+          <!-- Save / load boards. Persists per-user via Supabase RLS (db.js). -->
+          <div id="pb-boards" class="pb-boards">
+            <form id="pb-save-form" class="pb-board-row" autocomplete="off">
+              <input id="pb-board-name" class="pb-name-input" type="text"
+                     placeholder="Name this board" maxlength="120" aria-label="Board name" />
+              <button type="submit" id="pb-save-btn" class="input-btn pb-board-btn">SAVE</button>
+            </form>
+            <div id="pb-load-row" class="pb-board-row hidden">
+              <select id="pb-board-select" class="pb-board-select" aria-label="Load a saved board">
+                <option value="">Load saved board…</option>
+              </select>
+              <button type="button" id="pb-rename-btn" class="input-btn pb-board-btn pb-del-btn"
+                      title="Rename the selected saved board" aria-label="Rename saved board" disabled>✎</button>
+              <button type="button" id="pb-delete-btn" class="input-btn pb-board-btn pb-del-btn"
+                      title="Delete the selected saved board" aria-label="Delete saved board" disabled>✕</button>
+            </div>
+            <div id="pb-board-msg" class="pb-board-msg" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+        <section id="pedal-tray"></section>
+      </header>
+      <main id="board-area">
+        <div id="signal-label-in">IN&nbsp;→</div>
+        <div id="pedal-board" class="empty">
+          <div id="board-hint"><span class="pb-hint-drag">drag pedals here — signal flows left&nbsp;→&nbsp;right</span><span class="pb-hint-tap">tap pedals to add them — signal flows left&nbsp;→&nbsp;right</span></div>
+        </div>
+        <div id="signal-label-out">→&nbsp;OUT</div>
+      </main>
+      <footer id="status-bar">
+        <span id="status-text">click MIC to start the audio engine</span>
+        <span id="latency-text"></span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Tuner App ===== -->
+  <div id="tuner-app" class="app-container tuner-app hidden">
+
+    <h2 class="page-logo">Tuner</h2>
+
+    <div class="tuner-stage">
+    <button id="tuner-toggle" class="tuner-toggle">Start Tuner</button>
+
+    <!-- tuning selector (presets + saved custom tunings; relabels the headstock) -->
+    <div class="tuner-tuning">
+      <label for="tuner-tuning-select">TUNING</label>
+      <div class="tuner-tuning-controls">
+        <select id="tuner-tuning-select" aria-label="Select tuning"></select>
+        <button type="button" id="tuner-tuning-rename" class="tuner-tuning-del tuner-tuning-rename hidden"
+                title="Rename this custom tuning" aria-label="Rename custom tuning">✎</button>
+        <button type="button" id="tuner-tuning-delete" class="tuner-tuning-del hidden"
+                title="Delete this custom tuning" aria-label="Delete custom tuning">✕</button>
+      </div>
+    </div>
+
+    <!-- Custom-tuning editor (opens when “New custom tuning” is chosen).
+         Saved per-user via Supabase RLS (db.js). -->
+    <div id="tuner-editor" class="tuner-editor hidden" role="dialog" aria-label="New custom tuning">
+      <div class="tuner-editor-title">New custom tuning</div>
+      <label class="tuner-editor-name">
+        <span>Name</span>
+        <input id="tuner-edit-name" type="text" maxlength="120"
+               placeholder="e.g. Open C" autocomplete="off" />
+      </label>
+      <div class="tuner-editor-strings" id="tuner-edit-strings"></div>
+      <div class="tuner-editor-actions">
+        <button type="button" id="tuner-edit-cancel" class="tuner-edit-btn">Cancel</button>
+        <button type="button" id="tuner-edit-save" class="tuner-edit-btn primary">Save tuning</button>
+      </div>
+      <div id="tuner-edit-msg" class="tuner-edit-msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- faint center reference line: top of screen down into the headstock -->
+    <div class="tuner-centerline"></div>
+
+    <!-- readout -->
+    <div class="tuner-readout">
+      <div id="tuner-status" class="tuner-status">Press start, then play a string</div>
+      <div id="tuner-note" class="tuner-note">—</div>
+      <div id="tuner-cents" class="tuner-cents"></div>
+    </div>
+
+    <!-- cents meter with moving needle -->
+    <div class="tuner-meter">
+      <span class="tuner-sign tuner-flat">♭</span>
+      <div class="tuner-track">
+        <span class="tick"></span><span class="tick"></span>
+        <span class="tick center"></span>
+        <span class="tick"></span><span class="tick"></span>
+      </div>
+      <span class="tuner-sign tuner-sharp">♯</span>
+      <div id="tuner-needle" class="tuner-needle"></div>
+    </div>
+
+    <!-- simple acoustic headstock, anchored to and fading off the bottom -->
+    <div class="tuner-headstock">
+      <div class="tuner-nut"></div>
+      <div class="tuner-plate">
+        <div class="tuner-peg left"  data-string="6"><span>E</span></div>
+        <div class="tuner-peg left"  data-string="5"><span>A</span></div>
+        <div class="tuner-peg left"  data-string="4"><span>D</span></div>
+        <div class="tuner-peg right" data-string="3"><span>G</span></div>
+        <div class="tuner-peg right" data-string="2"><span>B</span></div>
+        <div class="tuner-peg right" data-string="1"><span>E</span></div>
+      </div>
+    </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===== Metronome App ===== -->
+  <div id="metronome-app" class="app-container metro-app hidden">
+
+    <h2 class="page-logo">Metronome</h2>
+    <div class="metro-stage">
+    <div class="metro-wrap">
+
+      <div class="metro-pendulum-wrap">
+        <div id="metro-pendulum" class="metro-pendulum"></div>
+      </div>
+
+      <div class="metro-bpm-row">
+        <button id="metro-minus" class="metro-bpm-btn">−</button>
+        <div>
+          <div id="metro-bpm-display" class="metro-bpm-display" title="Click to type a BPM">100</div>
+          <div class="metro-bpm-label">BPM</div>
+        </div>
+        <button id="metro-plus" class="metro-bpm-btn">+</button>
+      </div>
+
+      <div>
+        <input id="metro-bpm-slider" class="metro-slider" type="range" min="40" max="240" value="100" />
+        <div class="metro-slider-labels"><span>40</span><span>240</span></div>
+      </div>
+
+      <div id="metro-beat-dots" class="metro-beat-dots"></div>
+
+      <div class="metro-sig-row">
+        <span class="metro-sig-label">TIME SIG</span>
+        <button class="metro-sig-btn" data-beats="2">2/4</button>
+        <button class="metro-sig-btn" data-beats="3">3/4</button>
+        <button class="metro-sig-btn active" data-beats="4">4/4</button>
+        <button class="metro-sig-btn" data-beats="6">6/8</button>
+      </div>
+
+      <div class="metro-btns-row">
+        <button id="metro-start" class="metro-start-btn">START</button>
+        <button id="metro-tap" class="metro-tap-btn">TAP</button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ===== Guitar Lounge instructions modal ===== -->
+  <div id="ml-modal" class="site-modal hidden">
+    <div class="site-modal-box">
+      <div class="site-modal-header">INSTRUCTIONS</div>
+      <div class="site-modal-body">
+        <div class="site-modal-item">1. Click any dot on a string to select a note — you'll hear it play</div>
+        <div class="site-modal-item">2. Click STRUM to hear all selected notes together as a chord</div>
+        <div class="site-modal-item">3. Drag the silver bar across the fretboard to place a capo</div>
+        <div class="site-modal-item">4. Click the × above a string to mute it from the chord</div>
+        <div class="site-modal-item">5. Fret numbers 3, 5, 7, 9 and 12 are marked along the right edge</div>
+        <div class="site-modal-item">6. The CHORD panel shows the chord name and each string's current note</div>
+        <div class="site-modal-item">7. Click CLEAR to reset everything back to open strings</div>
+      </div>
+      <button class="site-modal-close" data-modal="ml-modal">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ===== PedalBoard instructions modal ===== -->
+  <div id="pb-modal" class="site-modal hidden">
+    <div class="site-modal-box">
+      <div class="site-modal-header">INSTRUCTIONS</div>
+      <div class="site-modal-body">
+        <div class="site-modal-item">1. Plug in a guitar or instrument — or just use your computer's mic — then click MIC to start live audio</div>
+        <div class="site-modal-item pb-instr-mouse">2. Drag effect pedals from the tray (top right) onto the board</div>
+        <div class="site-modal-item pb-instr-touch">2. Tap effect pedals in the tray to add them to the board, and use the ‹ › arrows on a pedal to reorder</div>
+        <div class="site-modal-item">3. Signal flows left to right through the pedals on the board</div>
+        <div class="site-modal-item">4. Drag up/down on a knob to adjust its value</div>
+        <div class="site-modal-item">5. Click the round switch on a pedal to bypass or re-enable it</div>
+        <div class="site-modal-item">6. To record your own voice or playing: set up your pedals, then click REC — the mic turns on automatically and your effects are captured as you play or speak. Click STOP, then PLAY to hear it back</div>
+        <div class="site-modal-item">7. Flip the Monitor switch ON to hear yourself live through your headphones (great with a plugged-in guitar); leave it OFF for the computer mic to avoid the delayed echo — either way your recording still captures the effects</div>
+        <div class="site-modal-item">8. Your recording stays on your device only and is erased when you sign out or close the page — nothing is uploaded or saved</div>
+        <div class="site-modal-item">9. Always use headphones when using the mic to avoid feedback!</div>
+      </div>
+      <button class="site-modal-close" data-modal="pb-modal">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ===== Log In ===== -->
+  <div id="login-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="login-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">LOG IN</div>
+      <form id="login-form" class="auth-form" method="post" novalidate>
+        <label class="auth-field">
+          <span>Email</span>
+          <input class="auth-input" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input class="auth-input" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+        </label>
+        <div id="login-captcha" class="auth-captcha"></div>
+        <button type="submit" class="auth-submit">Log In</button>
+        <div class="auth-or"><span>or</span></div>
+        <button type="button" class="auth-google" id="login-google">
+          <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.47.89 11.43 0 9 0A9 9 0 0 0 .96 4.95L3.97 7.28C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+          Continue with Google
+        </button>
+        <p id="login-msg" class="auth-msg"></p>
+        <p class="auth-switch">Forgot your password?
+          <button type="button" class="auth-link" id="to-forgot">Reset it</button>
+        </p>
+        <p class="auth-switch">New to Guitar Lounge?
+          <button type="button" class="auth-link" id="to-signup">Create an account</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Sign Up ===== -->
+  <div id="signup-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="signup-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">SIGN UP</div>
+      <form id="signup-form" class="auth-form" method="post" novalidate>
+        <label class="auth-field">
+          <span>Name</span>
+          <input class="auth-input" type="text" name="name" placeholder="Your name" autocomplete="name" required>
+        </label>
+        <label class="auth-field">
+          <span>Email</span>
+          <input class="auth-input" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input class="auth-input" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="auth-field">
+          <span>Confirm Password</span>
+          <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
+        </label>
+        <div id="signup-captcha" class="auth-captcha"></div>
+        <button type="submit" class="auth-submit">Create Account</button>
+        <div class="auth-or"><span>or</span></div>
+        <button type="button" class="auth-google" id="signup-google">
+          <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.47.89 11.43 0 9 0A9 9 0 0 0 .96 4.95L3.97 7.28C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+          Continue with Google
+        </button>
+        <p class="auth-consent">By creating an account, you agree to our
+          <button type="button" class="auth-link" id="to-privacy">Terms of Use and Privacy Policy</button>.</p>
+        <p id="signup-msg" class="auth-msg"></p>
+        <p class="auth-switch">Already have an account?
+          <button type="button" class="auth-link" id="to-login">Log in</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Forgot Password ===== -->
+  <div id="forgot-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="forgot-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">RESET PASSWORD</div>
+      <form id="forgot-form" class="auth-form" method="post" novalidate>
+        <p class="auth-consent">Enter your account email and we&rsquo;ll send you a link to set a new password.</p>
+        <label class="auth-field">
+          <span>Email</span>
+          <input class="auth-input" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <div id="forgot-captcha" class="auth-captcha"></div>
+        <button type="submit" class="auth-submit">Send reset link</button>
+        <p id="forgot-msg" class="auth-msg"></p>
+        <p class="auth-switch">Remembered it?
+          <button type="button" class="auth-link" id="forgot-to-login">Back to log in</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Set New Password (landing target of the email reset link) ===== -->
+  <div id="newpassword-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="newpassword-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">SET A NEW PASSWORD</div>
+      <form id="newpassword-form" class="auth-form" method="post" novalidate>
+        <p class="auth-consent">Choose a new password for your account.</p>
+        <label class="auth-field">
+          <span>New password</span>
+          <input class="auth-input" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label class="auth-field">
+          <span>Confirm new password</span>
+          <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
+        </label>
+        <button type="submit" class="auth-submit">Update password</button>
+        <p id="newpassword-msg" class="auth-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Account ===== -->
+  <div id="account-modal" class="site-modal hidden">
+    <div class="site-modal-box auth-box">
+      <button class="auth-close site-modal-close" data-modal="account-modal" aria-label="Close">&times;</button>
+      <div class="site-modal-header">YOUR ACCOUNT</div>
+      <div class="auth-form">
+        <p class="account-identity">Signed in as <strong id="account-email"></strong></p>
+
+        <form id="account-name-form" class="account-section" novalidate>
+          <label class="auth-field">
+            <span>Display name</span>
+            <input class="auth-input" id="account-name" type="text" name="name" placeholder="Your name" autocomplete="name" maxlength="120">
+          </label>
+          <button type="submit" class="auth-submit">Save name</button>
+          <p id="account-name-msg" class="auth-msg"></p>
+        </form>
+
+        <form id="account-password-form" class="account-section" novalidate>
+          <label class="auth-field">
+            <span>Current password</span>
+            <input class="auth-input" type="password" name="current" placeholder="Your current password" autocomplete="current-password" required>
+          </label>
+          <label class="auth-field">
+            <span>New password</span>
+            <input class="auth-input" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label class="auth-field">
+            <span>Confirm new password</span>
+            <input class="auth-input" type="password" name="confirm" placeholder="Re-enter password" autocomplete="new-password" required>
+          </label>
+          <button type="submit" class="auth-submit">Change password</button>
+          <p id="account-password-msg" class="auth-msg"></p>
+        </form>
+
+        <div class="account-danger">
+          <div class="account-danger-title">Danger zone</div>
+          <p class="account-danger-text">Deleting your account permanently removes your profile and every saved pedalboard and tuning. This can&rsquo;t be undone.</p>
+          <button type="button" id="account-delete-btn" class="auth-danger">Delete my account</button>
+          <p id="account-delete-msg" class="auth-msg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Legal: persistent button (bottom-left, every page) ===== -->
+  <button id="privacy-btn" class="privacy-fab" aria-haspopup="dialog" aria-controls="privacy-modal" aria-label="Privacy and terms">Legal</button>
+
+  <!-- ===== Privacy Policy modal ===== -->
+  <div id="privacy-modal" class="site-modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-header">
+    <div class="site-modal-box privacy-box">
+      <div id="privacy-modal-header" class="site-modal-header">PRIVACY &amp; TERMS</div>
+      <div class="site-modal-body privacy-body">
+        <p class="privacy-meta">Last updated: June 17, 2026</p>
+
+        <p>These terms and this privacy policy cover your use of Guitar Lounge (&ldquo;we,&rdquo;
+        &ldquo;us&rdquo;). By using the site or creating an account, you agree to both. If you do not
+        agree, please do not use the site. The Terms of Use are in the second half of this document,
+        below the privacy sections.</p>
+
+        <h3>Who we are</h3>
+        <p>Guitar Lounge is a free set of browser-based tools for guitarists (a fretboard playground,
+        scale practice, tuner, metronome, and pedalboard). The site is operated by
+        <strong>Guitar Lounge Support</strong>. For any privacy question, contact us at
+        <strong>contact@guitar-lounge.com</strong>.</p>
+
+        <h3>Information we collect</h3>
+        <p>We collect only what you give us when you choose to create an account:</p>
+        <ul>
+          <li><strong>Account details</strong> — your name, email address, and a password. Accounts,
+          passwords, and login sessions are handled by our authentication provider, Supabase.
+          Passwords are stored by Supabase in hashed form; we never see or store your raw password.</li>
+          <li><strong>Session data</strong> — once you log in, a login token is stored in your
+          browser so you stay signed in. It is removed when you sign out.</li>
+          <li><strong>Content you save</strong> — if you save a pedalboard or a custom tuning, that
+          content (its name and settings) is stored with your account so you can load it later. It is
+          visible only to you, and is deleted when you delete it or close your account.</li>
+        </ul>
+        <p>If you never create an account, we do not collect personal information about you through
+        the site.</p>
+
+        <h3>Microphone and audio — processed only on your device</h3>
+        <p>The Tuner and Pedalboard ask for microphone access so they can process your sound.
+        <strong>This audio is processed entirely inside your own browser in real time. It is never
+        uploaded, transmitted, or stored by us.</strong> If you use the Pedalboard's record feature,
+        your recording is kept only in your browser's memory so you can play it back — it stays on
+        your device, is never uploaded or saved by us, and is erased automatically when you sign out
+        or close the page. Microphone access is used only while those tools are active and stops when
+        you leave them.</p>
+
+        <h3>How we use your information</h3>
+        <p>We use your account details only to create and secure your account, sign you in, and
+        display your name while you are logged in. We do not sell your personal information, and we
+        do not use it for advertising.</p>
+
+        <h3>Service providers</h3>
+        <p>We rely on a few third-party services to run the site. They process data on our behalf or
+        deliver content to your browser:</p>
+        <ul>
+          <li><strong>Supabase</strong> — account authentication and storage of your account details
+          and the pedalboards and tunings you save.</li>
+          <li><strong>Cloudflare</strong> — website hosting, content delivery, and privacy-friendly
+          traffic analytics (see &ldquo;Analytics&rdquo; below).</li>
+          <li><strong>Google Fonts</strong> — web fonts; <strong>GitHub Pages</strong> —
+          instrument samples loaded by the music tools. When your browser requests these files, the
+          provider may receive your IP address as part of the normal web request.</li>
+        </ul>
+
+        <h3>Analytics</h3>
+        <p>We use <strong>Cloudflare Web Analytics</strong> to understand aggregate traffic — such as
+        how many people visit, which tools are popular, and overall page performance.
+        <strong>It is privacy-first: it sets no cookies, does not fingerprint your device, does not
+        track you across other websites, and does not collect personal information.</strong> The data
+        is only ever viewed in aggregate and is not used to identify or profile you.</p>
+
+        <h3>Cookies and local storage</h3>
+        <p>We do not use advertising or tracking cookies. We use only the browser storage needed to
+        keep you logged in, plus a small, temporary note of which tool you were using and your
+        unsaved settings so they survive signing in. That note stays in your browser for the current
+        session only, is never sent to us, and is cleared when you close the tab. Our traffic
+        analytics (above) is cookieless.</p>
+
+        <h3>Keeping and deleting your data</h3>
+        <p>We keep your account details for as long as your account exists. You can delete your
+        account yourself at any time from the <strong>Account</strong> page (click your name in the
+        top bar) &mdash; this permanently removes your profile and every pedalboard and tuning you
+        saved. You can also email <strong>contact@guitar-lounge.com</strong> and we will remove it for
+        you.</p>
+
+        <h3>Children</h3>
+        <p>This site is not directed to children under 13, and we do not knowingly collect personal
+        information from them. If you believe a child has provided us information, contact us and we
+        will delete it.</p>
+
+        <h3>Your choices</h3>
+        <p>Depending on where you live, you may have rights to access, correct, or delete your
+        personal information, or to object to certain processing. To exercise any of these, email
+        <strong>contact@guitar-lounge.com</strong>.</p>
+
+        <p class="privacy-meta" style="margin-top:1.4em;">Terms of Use</p>
+
+        <h3>Using the site</h3>
+        <p>Guitar Lounge is offered free of charge for your personal, non-commercial use. You may use
+        the tools, create an account, and save your own content. You agree not to misuse the site,
+        including by trying to break or bypass its security, access data that is not yours, disrupt
+        the service for others, scrape it at scale, or use it to break the law.</p>
+
+        <h3>Your account</h3>
+        <p>You are responsible for keeping your password safe and for activity that happens under your
+        account. Tell us at <strong>contact@guitar-lounge.com</strong> if you think someone else is
+        using it. We may suspend or remove an account that is being used to abuse the site.</p>
+
+        <h3>The tools are provided &ldquo;as is&rdquo;</h3>
+        <p>The site and its tools are provided &ldquo;as is&rdquo; and &ldquo;as available,&rdquo;
+        without warranties of any kind, whether express or implied, including any implied warranties
+        of merchantability, fitness for a particular purpose, and non-infringement. We do not promise
+        that the site will be uninterrupted, error-free, or secure, or that any result it gives you,
+        such as a tuner reading or a metronome tempo, will be accurate. You use it at your own
+        discretion and risk.</p>
+
+        <h3>Sound levels and your hearing</h3>
+        <p>The Tuner, Metronome, and Pedalboard produce audio that can be loud, especially through
+        headphones or when effects add gain. Please start at a low volume and raise it gradually. You
+        are responsible for choosing safe listening levels and for protecting your hearing, your
+        devices, and your equipment.</p>
+
+        <h3>Limit on our liability</h3>
+        <p>To the fullest extent allowed by law, Guitar Lounge and the people who operate it will not
+        be liable for any indirect, incidental, special, or consequential damages, or for any loss of
+        data, goodwill, or profits, arising out of or relating to your use of, or inability to use,
+        the site, even if we were told such damages were possible. Because the site is free, our total
+        liability to you for any claim relating to the site will not exceed twenty US dollars
+        (US$20).</p>
+
+        <h3>Links and third parties</h3>
+        <p>We rely on third-party providers (named in the Service providers section above) to run the
+        site. We are not responsible for their services or for any other site you reach from here.
+        Your use of those services is subject to their own terms.</p>
+
+        <h3>Governing law</h3>
+        <p>These terms and your use of the site are governed by the laws of the State of California,
+        USA, without regard to its conflict-of-laws rules. Any dispute relating to the site will be
+        handled exclusively in the state or federal courts located in California, and you agree to
+        that jurisdiction.</p>
+
+        <h3>If part of these terms cannot be enforced</h3>
+        <p>If any part of these terms is found to be unenforceable, the rest stays in effect. Our not
+        enforcing a term on one occasion does not waive our right to enforce it later.</p>
+
+        <h3>Changes to this policy and these terms</h3>
+        <p>We may update this document from time to time. When we do, we will revise the
+        &ldquo;Last updated&rdquo; date above. Continued use of the site after a change means you
+        accept the updated version.</p>
+
+        <h3>Contact</h3>
+        <p>Questions about this policy or your data? Email <strong>contact@guitar-lounge.com</strong>.</p>
+
+        <p class="privacy-meta" style="margin-top:1.4em;">&copy; 2026 Guitar Lounge. All rights reserved.</p>
+      </div>
+      <button class="site-modal-close" data-modal="privacy-modal">Close</button>
+    </div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+
+  <!-- Cloudflare Web Analytics — cookieless, privacy-first (no cookies, no
+       cross-site tracking, no personal data). The token below is NOT a secret;
+       it's a public site identifier. Host is allow-listed in public/_headers
+       (script-src static.cloudflareinsights.com; connect-src cloudflareinsights.com).
+       Token = the site tag from Cloudflare → Web Analytics (public, not a secret). -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "86f25d80622b4389af8f22e76a2a3c2f"}'></script>
+</body>
+</html>

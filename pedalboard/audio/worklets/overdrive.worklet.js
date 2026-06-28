@@ -1,12 +1,12 @@
 /**
- * OVERDRIVE — asymmetric soft-clipping waveshaper (tube-style).
+ * OVERDRIVE - asymmetric soft-clipping waveshaper (tube-style).
  *
  * Signal flow:  in → soft clip (asymmetric) → DC blocker → tone (low-pass) → volume → out
  *
  * DSP notes
  * ---------
  * Soft clipping uses a smooth saturating curve instead of a hard ceiling, so
- * harmonics are added gradually as the signal gets louder — the classic
+ * harmonics are added gradually as the signal gets louder - the classic
  * "warm" overdrive sound.
  *
  *   positive half:  f(x) = (2/π) · atan(x · gain)
@@ -14,7 +14,7 @@
  *
  * Using a *different* curve for each polarity mimics the asymmetric transfer
  * of a single-ended tube stage. Asymmetry generates EVEN harmonics (2nd,
- * 4th, ...) in addition to the odd ones — even harmonics are an octave-ish
+ * 4th, ...) in addition to the odd ones - even harmonics are an octave-ish
  * above the fundamental and are perceived as musically "sweet".
  *
  * Side effect of asymmetry: the average of the waveform is no longer zero,

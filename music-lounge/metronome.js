@@ -1,4 +1,4 @@
-// metronome.js — Web Audio scheduler-based metronome
+// metronome.js - Web Audio scheduler-based metronome
 
 import { registerTool } from '../state-store.js';
 
@@ -113,7 +113,7 @@ function setBpm(val) {
 bpmSlider.addEventListener('input', () => setBpm(Number(bpmSlider.value)));
 
 bpmDisplay.addEventListener('click', () => {
-  const val = prompt('Enter BPM (40–240):', bpm);
+  const val = prompt('Enter BPM (40-240):', bpm);
   if (val !== null) setBpm(Number(val));
 });
 
@@ -166,7 +166,7 @@ buildDots();
 
 // ---- State capture / restore (survive a sign-in page reload) ----
 // Only the BPM and time signature are preserved; playback never auto-resumes
-// (audio requires a fresh user gesture). setBpm clamps to 40–240.
+// (audio requires a fresh user gesture). setBpm clamps to 40-240.
 registerTool('metronome', {
   capture: () => ({ bpm, beats: beatsPerBar }),
   restore: (s) => {

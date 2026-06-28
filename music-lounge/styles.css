@@ -1,4 +1,4 @@
-/* ===== Guitar Lounge — all rules scoped under .ml-app ===== */
+/* ===== Guitar Lounge - all rules scoped under .ml-app ===== */
 
 .ml-app {
   background-color: #e3d1b8;
@@ -14,7 +14,7 @@
   padding-top: 42px;
 }
 
-/* Neck/headstock transition — trapezoid that fans from the 190px headstock
+/* Neck/headstock transition - trapezoid that fans from the 190px headstock
    down to the 150px fretboard, overlapping both so no background shows through */
 .ml-app .headstock-triangle {
   position: absolute;
@@ -28,7 +28,7 @@
   transform: translate(-50%, -100%);
 }
 
-/* Acoustic headstock — dark rosewood veneer */
+/* Acoustic headstock - dark rosewood veneer */
 .ml-app .headstock-rectangle {
   position: absolute;
   width: 190px;
@@ -43,7 +43,7 @@
   box-shadow: 2px 1px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(150, 110, 60, 0.3);
 }
 
-/* Guitar body — acoustic dreadnought (natural spruce) */
+/* Guitar body - acoustic dreadnought (natural spruce) */
 .ml-app .guitar-body {
   position: absolute;
   left: 50%;
@@ -69,7 +69,7 @@
     inset 0 0 0 6px rgba(120, 88, 44, 0.45);
 }
 
-/* Sound hole + rosette — sits just below the neck join */
+/* Sound hole + rosette - sits just below the neck join */
 .ml-app .guitar-body::after {
   content: '';
   position: absolute;
@@ -239,7 +239,7 @@
   transform: translate(0, -100px);
 }
 
-/* Varying string thickness — string 1 = low E (thickest), string 6 = high e (thinnest) */
+/* Varying string thickness - string 1 = low E (thickest), string 6 = high e (thinnest) */
 .ml-app .string:nth-child(1) {
   width: 5px;
   left: 18px;
@@ -356,14 +356,14 @@
   height: 15px;
   border-radius: 7.5px;
   background-color: silver;
-  /* 3D sphere highlight overlay — sits above JS-set background-color */
+  /* 3D sphere highlight overlay - sits above JS-set background-color */
   background-image: radial-gradient(circle at 38% 32%, rgba(255,255,255,0.55), rgba(0,0,0,0.0) 50%, rgba(0,0,0,0.18));
   box-shadow: 0 2px 4px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.25);
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.18s ease;
 }
 
-/* Selected state — class added by script.js */
+/* Selected state - class added by script.js */
 .ml-app .note-active {
   transform: scale(1.22);
   box-shadow: 0 0 12px rgba(255, 170, 0, 0.72), 0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,220,100,0.35);
@@ -600,7 +600,7 @@
   box-shadow: 0 1px 0 #333, 0 2px 3px rgba(0,0,0,0.2);
 }
 
-/* Strum button — 3D press effect */
+/* Strum button - 3D press effect */
 .ml-app .strum {
   position: absolute;
   width: 150px;
@@ -698,7 +698,7 @@
    SCALE PRACTICE PAGE
    ============================================================ */
 
-/* Note dots injected by scale.js — positioned relative to the fretboard */
+/* Note dots injected by scale.js - positioned relative to the fretboard */
 .sp-app .sp-notes {
   position: absolute;
   inset: 0;
@@ -720,7 +720,7 @@
   font-size: 11px;
   letter-spacing: -0.3px;
   line-height: 1;
-  /* scale note — cream */
+  /* scale note - cream */
   color: #5a3a16;
   background-color: #ece0c0;
   background-image: radial-gradient(circle at 38% 32%, rgba(255,255,255,0.55), rgba(0,0,0,0.0) 50%, rgba(0,0,0,0.18));
@@ -728,7 +728,7 @@
   z-index: 4;
 }
 
-/* root note — vivid brick red, stands apart from the scale notes */
+/* root note - vivid brick red, stands apart from the scale notes */
 .sp-app .sp-note.sp-root {
   color: #fff;
   background-color: #c0392b;
@@ -803,7 +803,7 @@
    TUNER PAGE
    ============================================================ */
 
-/* Shared page banner — same olive header the Fretboard/Scale pages use */
+/* Shared page banner - same olive header the Fretboard/Scale pages use */
 /* .page-logo / .pb-logo banner styling is shared with .ml-app .logo above */
 
 .tuner-app {
@@ -845,7 +845,7 @@
 .tuner-app .tuner-toggle.on { background: #a23b2b; }
 .tuner-app .tuner-toggle:disabled { opacity: 0.6; cursor: default; }
 
-/* Faint vertical reference line — screen top down into the headstock */
+/* Faint vertical reference line - screen top down into the headstock */
 .tuner-app .tuner-centerline {
   position: absolute;
   left: 50%;
@@ -949,7 +949,7 @@
   padding: 0 14px;
 }
 
-/* Needle — slides left (flat) / right (sharp); aligns with the center line when in tune */
+/* Needle - slides left (flat) / right (sharp); aligns with the center line when in tune */
 .tuner-app .tuner-needle {
   position: absolute;
   left: 50%;
@@ -1180,7 +1180,7 @@
 }
 
 /* =====================================================================
-   MOBILE / PHONE LAYOUT — fretboard, scale practice, tuner.
+   MOBILE / PHONE LAYOUT - fretboard, scale practice, tuner.
    All inside max-width media queries; desktop rendering is byte-for-byte
    unchanged (these rules don't apply above the breakpoint).
 
@@ -1211,7 +1211,7 @@
   /* Bigger acoustic sound hole + pickguard on phones (body-local px, so they
      scale with the guitar). The neck still runs to the bottom of the screen,
      so the hole's top is just below the fretboard and most of it is cut off
-     past the bottom edge — only the top arc shows. Mobile-only; desktop is
+     past the bottom edge - only the top arc shows. Mobile-only; desktop is
      unchanged. */
   .ml-app .guitar-body::after {
     width: 196px;
@@ -1264,7 +1264,7 @@
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.15);
   }
 
-  /* ===== Tuner — stop the readout overlapping the Start/Tuning controls ===== */
+  /* ===== Tuner - stop the readout overlapping the Start/Tuning controls ===== */
   .tuner-app .tuner-readout { top: 130px; }
   .tuner-app .tuner-note    { font-size: 80px; }   /* 128px is too tall for a phone */
   .tuner-app .tuner-status  { font-size: 14px; }

@@ -1,5 +1,5 @@
 /**
- * CHORUS — LFO-modulated delay line.
+ * CHORUS - LFO-modulated delay line.
  *
  * Signal flow:
  *
@@ -16,7 +16,7 @@
  * tune. We get "slightly late" from a short base delay (~25 ms) and
  * "slightly out of tune" from *moving* the read tap: when the tap moves
  * toward the write head the delayed signal plays back faster (pitch up),
- * away — slower (pitch down). This is the Doppler effect in a buffer.
+ * away - slower (pitch down). This is the Doppler effect in a buffer.
  *
  * The tap position is modulated by a sine LFO implemented from scratch with
  * a phase accumulator:
@@ -25,7 +25,7 @@
  *     delay  = base + depth · sin(phase)
  *
  * Typical values: base delay 25 ms, modulation depth up to ±10 ms.
- * The fractional tap position is read with linear interpolation — essential
+ * The fractional tap position is read with linear interpolation - essential
  * here, because the tap moves continuously and rounding it would add gritty
  * quantisation noise on top of the pitch modulation.
  *

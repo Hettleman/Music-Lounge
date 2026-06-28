@@ -4,7 +4,7 @@ import path from 'node:path';
 
 // Dev-only: mirror Cloudflare Pages' behavior of serving public/404.html (with a
 // 404 status) for any path that doesn't match a real file. Vite's default SPA
-// fallback otherwise serves index.html for unknown routes — but this app has no
+// fallback otherwise serves index.html for unknown routes - but this app has no
 // client-side routing, so an unknown path (e.g. /hello) should be a genuine 404,
 // exactly like production. Runs only under `vite dev`; the production build is
 // static and Cloudflare serves 404.html itself.
@@ -15,7 +15,7 @@ function cloudflareStyle404() {
     configureServer(server) {
       // Returning a function registers this as a "post" hook. Note Vite adds the
       // index.html-serving middleware AFTER post hooks, so we must NOT blindly
-      // 404 every HTML navigation — that would swallow "/" (which Vite's html
+      // 404 every HTML navigation - that would swallow "/" (which Vite's html
       // fallback rewrites to /index.html) before it can be served. Instead we
       // only serve 404.html when the request doesn't resolve to a real file.
       return () => {

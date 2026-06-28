@@ -1,4 +1,4 @@
-// audio.js — Acoustic guitar sampler
+// audio.js - Acoustic guitar sampler
 import * as Tone from 'tone';
 
 // Open string MIDI notes (standard tuning)
