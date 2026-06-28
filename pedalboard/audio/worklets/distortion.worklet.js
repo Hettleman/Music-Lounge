@@ -1,5 +1,5 @@
 /**
- * DISTORTION — hard-clipping waveshaper.
+ * DISTORTION - hard-clipping waveshaper.
  *
  * Signal flow:   in → pre-gain (drive) → hard clip → tone (one-pole low-pass) → level → out
  *
@@ -48,7 +48,7 @@ class DistortionProcessor extends AudioWorkletProcessor {
     const input = inputs[0];
     const output = outputs[0];
 
-    // No input connected yet — keep the processor alive.
+    // No input connected yet - keep the processor alive.
     if (!input || input.length === 0 || !input[0]) return true;
 
     const bypass = parameters.bypass[0] >= 0.5;

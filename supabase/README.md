@@ -4,13 +4,13 @@ This folder holds the database schema and security policies for the site.
 
 ## Apply the migration
 
-**Option A — Dashboard (easiest):**
+**Option A - Dashboard (easiest):**
 1. Open your project at https://supabase.com/dashboard
 2. Go to **SQL Editor → New query**
 3. Paste the contents of `migrations/0001_saved_features.sql`
 4. Click **Run**
 
-**Option B — Supabase CLI:**
+**Option B - Supabase CLI:**
 ```bash
 supabase link --project-ref <your-project-ref>
 supabase db push

@@ -1,4 +1,4 @@
-// tuner.js — Guitar tuner. Pitch detection via the pitchy library (loaded on demand).
+// tuner.js - Guitar tuner. Pitch detection via the pitchy library (loaded on demand).
 
 import { supabase } from "../supabase.js";
 import { listTunings, saveTuning, updateTuning, renameTuning, deleteTuning } from "../db.js";
@@ -239,7 +239,7 @@ async function renameSavedTuning() {
     const clash = savedTunings.find(t => t.id !== id && t.name.toLowerCase() === name.toLowerCase());
     if (clash && !window.confirm(`A tuning called “${clash.name}” already exists. Use this name anyway?`)) return;
     try {
-        const row = await renameTuning(id, name);  // name only — notes untouched
+        const row = await renameTuning(id, name);  // name only - notes untouched
         upsertLocalTuning(row);
         lastSelectedValue = "saved:" + id;
         populateSelect();
@@ -318,7 +318,7 @@ if (tuningSelect) {
 
     // Load the signed-in user's tunings on every auth change. supabase-js emits
     // an INITIAL_SESSION event on startup, so this also covers the initial load
-    // — no separate getSession() fetch needed (avoids a duplicate list query on
+    // - no separate getSession() fetch needed (avoids a duplicate list query on
     // every page load).
     supabase.auth.onAuthStateChange((_event, session) => {
         if (session?.user) {
@@ -403,7 +403,7 @@ function stop() {
 function resetDisplay(msg) {
     statusEl.textContent = msg;
     statusEl.className = "tuner-status";
-    noteEl.textContent = "—";
+    noteEl.textContent = "-";
     noteEl.className = "tuner-note";
     centsEl.textContent = "";
     smoothCents = 0;
@@ -434,7 +434,7 @@ function loop() {
         smoothCents += (0 - smoothCents) * 0.15;
         moveNeedle();
         if (silentFrames === 25) {
-            noteEl.textContent = "—";
+            noteEl.textContent = "-";
             noteEl.className = "tuner-note";
             centsEl.textContent = "";
             needleEl.className = "tuner-needle";
@@ -464,12 +464,12 @@ function updateDisplay(name, cents) {
         noteEl.className = "tuner-note in";
         needleEl.className = "tuner-needle in";
     } else if (smoothCents < 0) {
-        statusEl.textContent = "FLAT — tune up";
+        statusEl.textContent = "FLAT - tune up";
         statusEl.className = "tuner-status off";
         noteEl.className = "tuner-note";
         needleEl.className = "tuner-needle off";
     } else {
-        statusEl.textContent = "SHARP — tune down";
+        statusEl.textContent = "SHARP - tune down";
         statusEl.className = "tuner-status off";
         noteEl.className = "tuner-note";
         needleEl.className = "tuner-needle off";

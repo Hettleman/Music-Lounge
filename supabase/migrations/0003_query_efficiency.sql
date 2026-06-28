@@ -1,5 +1,5 @@
 -- =============================================================================
--- Guitar Lounge — query-efficiency hardening (no behavior change for users)
+-- Guitar Lounge - query-efficiency hardening (no behavior change for users)
 --
 -- This migration is purely about staying fast as rows / concurrent users grow.
 -- It does NOT change the security model: ownership is still enforced by RLS,
@@ -12,7 +12,7 @@
 --      in a scalar subquery lets the planner evaluate it ONCE per statement and
 --      cache it (an initPlan). This is Supabase's #1 documented RLS perf fix.
 --   2. Sets user_id DEFAULT auth.uid() on both tables so the client no longer
---      needs to send (or look up) user_id on insert — the DB fills it from the
+--      needs to send (or look up) user_id on insert - the DB fills it from the
 --      JWT, and the INSERT policy's WITH CHECK still guarantees it matches.
 --   3. Replaces count(*) in enforce_row_cap() with an EXISTS/OFFSET probe that
 --      stops at the cap-th row instead of counting the whole set.
@@ -21,14 +21,14 @@
 -- =============================================================================
 
 -- ---------------------------------------------------------------------------
--- 1. user_id defaults — let Postgres stamp the owner from the JWT on insert.
+-- 1. user_id defaults - let Postgres stamp the owner from the JWT on insert.
 --    RLS (WITH CHECK below) still enforces that it matches the caller.
 -- ---------------------------------------------------------------------------
 alter table public.saved_pedalboards alter column user_id set default auth.uid();
 alter table public.saved_tunings     alter column user_id set default auth.uid();
 
 -- ---------------------------------------------------------------------------
--- 2. RLS policies — recreate with (select auth.uid()) so it's evaluated once
+-- 2. RLS policies - recreate with (select auth.uid()) so it's evaluated once
 --    per query (initPlan) instead of once per row.
 -- ---------------------------------------------------------------------------
 
@@ -79,7 +79,7 @@ create policy "tunings: owner can delete"
   using ((select auth.uid()) = user_id);
 
 -- ---------------------------------------------------------------------------
--- 3. Cheaper row cap — probe for the cap-th row instead of count(*).
+-- 3. Cheaper row cap - probe for the cap-th row instead of count(*).
 --    EXISTS(... offset cap-1 limit 1) is true iff the user already has >= cap
 --    rows (same gate as the old `count(*) >= cap`), but it can stop scanning
 --    once it finds that row rather than counting every row each insert.

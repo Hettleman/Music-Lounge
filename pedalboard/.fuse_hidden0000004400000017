@@ -1,0 +1,641 @@
+/* ================= PedalBoard — scoped under .pb-app ================= */
+
+.pb-app {
+  --bg: #e3d1b8;
+  --bg-raised: rgb(218, 198, 168);
+  --board: rgb(58, 40, 16);
+  --board-edge: rgb(110, 78, 36);
+  --text: #fff;
+  --text-dim: rgba(255, 255, 255, 0.65);
+  --accent: olive;
+  --p-face: #444;
+  --p-face-2: #333;
+  --p-trim: #888;
+
+  background: var(--bg);
+  color: #3a2a10;
+  font-family: var(--ui-font);
+  user-select: none;
+  -webkit-user-select: none;
+  filter: sepia(20%);
+}
+
+.pb-app #app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ================= Top bar ================= */
+
+/* The toolbar itself sits on the plain page background — only the title banner
+   above is olive (matching the header height on every other page). The pedal
+   tray gets its own little wood shelf; the MIC controls do not. */
+.pb-app #top-bar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 22px;
+  background: transparent;
+  min-height: 110px;
+}
+
+.pb-app #input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 240px;
+  flex: 0 0 auto;
+  z-index: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #4a3519 0%, #3a2a12 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* .pb-logo banner dimensions/styling come from the shared rule in
+   music-lounge/styles.css (.ml-app .logo, .page-logo, .pb-app .pb-logo) */
+.pb-app .pb-logo { pointer-events: none; }
+.pb-app .pb-logo span { color: #fff; }
+
+.pb-app .input-controls { display: flex; gap: 6px; align-items: center; }
+
+/* Instructions button — bottom-right corner */
+.pb-app .pb-help-btn {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  padding: 9px 18px;
+  background: olive;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.pb-app .pb-help-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.pb-app .input-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-family: var(--ui-font);
+  letter-spacing: 1px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.pb-app .input-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.38); }
+.pb-app .input-btn:disabled { opacity: 0.38; cursor: default; }
+.pb-app .input-btn .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.pb-app .input-btn.live .dot { background: #ff5555; box-shadow: 0 0 6px #ff5555; }
+.pb-app .input-btn.live { background: rgba(0, 0, 0, 0.35); }
+
+.pb-app .meter-wrap { display: flex; align-items: center; gap: 8px; }
+
+/* Record / playback row — reuses .input-btn (and .live for the red dot). */
+.pb-app .record-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pb-app #rec-label {
+  font-size: 12px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 1px;
+}
+.pb-app .headphones-hint {
+  margin: 0;
+  font-size: 11px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.4px;
+}
+
+/* Monitor (input-monitoring) toggle switch */
+.pb-app .monitor-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.pb-app .monitor-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.pb-app .monitor-track {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: background 0.15s ease;
+}
+.pb-app .monitor-thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transition: transform 0.15s ease;
+}
+.pb-app .monitor-toggle input:checked + .monitor-track { background: olive; }
+.pb-app .monitor-toggle input:checked + .monitor-track .monitor-thumb { transform: translateX(16px); }
+.pb-app .monitor-toggle input:focus-visible + .monitor-track { outline: 2px solid #fff; outline-offset: 2px; }
+.pb-app #vu-meter {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+.pb-app #input-label {
+  font-size: 12px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 1px;
+}
+
+/* ================= Pedal tray ================= */
+
+.pb-app #pedal-tray {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 12px;
+  z-index: 1;
+  overflow-x: auto;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #4a3519 0%, #3a2a12 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.pb-app .tray-pedal {
+  width: 78px;
+  height: 96px;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 6px;
+  cursor: grab;
+  background: linear-gradient(160deg, var(--p-face), var(--p-face-2));
+  border: 1px solid var(--p-trim);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.pb-app .tray-pedal:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.pb-app .tray-pedal:active { cursor: grabbing; }
+
+.pb-app .tray-pedal .mini-knobs { display: flex; gap: 5px; }
+.pb-app .tray-pedal .mini-knob {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #666, #1a1a1a);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.pb-app .tray-pedal .mini-switch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8d8d8, #5e5e5e 70%);
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+.pb-app .tray-pedal .name {
+  font-size: 11px;
+  font-family: var(--ui-font);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* ================= Board area ================= */
+
+.pb-app #board-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.pb-app #signal-label-in,
+.pb-app #signal-label-out {
+  font-size: 11px;
+  font-family: var(--ui-font);
+  letter-spacing: 2px;
+  color: rgba(80, 55, 20, 0.55);
+  white-space: nowrap;
+}
+
+.pb-app #pedal-board {
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 30px;
+  overflow-x: auto;
+  /* Dark wood grain matching the fretboard aesthetic */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.07) 0px, rgba(0, 0, 0, 0.07) 1px,
+      transparent 1px, transparent 22px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px, transparent 30px
+    ),
+    linear-gradient(rgb(72, 50, 22), rgb(56, 38, 14) 30%, rgb(46, 31, 10));
+  border: 2px solid var(--board-edge);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.5),
+    0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.pb-app #board-hint {
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-family: var(--ui-font);
+  letter-spacing: 2px;
+  color: rgba(200, 165, 100, 0.3);
+  pointer-events: none;
+}
+.pb-app #pedal-board:not(.empty) #board-hint { display: none; }
+.pb-app #pedal-board.drag-over { border-color: olive; box-shadow: inset 0 0 60px rgba(0,0,0,0.5), 0 0 12px rgba(128,128,0,0.4); }
+
+.pb-app .drop-marker {
+  width: 4px;
+  align-self: stretch;
+  margin: 20px 0;
+  border-radius: 2px;
+  background: olive;
+  box-shadow: 0 0 10px olive;
+  flex-shrink: 0;
+}
+
+/* ================= Pedal on the board ================= */
+
+.pb-app .pedal {
+  position: relative;
+  width: 150px;
+  border-radius: 9px;
+  padding: 10px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: grab;
+  background: linear-gradient(160deg, var(--p-face), var(--p-face-2));
+  border: 1px solid var(--p-trim);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+.pb-app .pedal:active { cursor: grabbing; }
+.pb-app .pedal.dragging { opacity: 0.35; }
+
+.pb-app .pedal .head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pb-app .pedal .led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3c3c3c;
+  border: 1px solid #1c1c1c;
+  cursor: pointer;
+}
+.pb-app .pedal .led.on {
+  background: #ff3333;
+  box-shadow: 0 0 9px #ff3333, 0 0 3px #ff8888 inset;
+}
+
+.pb-app .pedal .remove {
+  width: 17px;
+  height: 17px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.pb-app .pedal .remove:hover { background: #a22; color: #fff; }
+
+.pb-app .pedal .pedal-name {
+  font-size: 11px;
+  font-family: var(--ui-font);
+  letter-spacing: 1.5px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.pb-app .pedal .knobs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.pb-app .knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.pb-app .knob canvas { cursor: ns-resize; }
+.pb-app .knob .knob-label {
+  font-size: 8px;
+  font-family: var(--ui-font);
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.pb-app .knob .knob-value {
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-app .pedal .switch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8d8d8, #5a5a5a 72%);
+  border: 3px solid #222;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.pb-app .pedal .switch:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ================= Per-pedal colour schemes ================= */
+
+.pb-app [data-type="distortion"] { --p-face: #c33a1f; --p-face-2: #7e1f0e; --p-trim: #e8744f; }
+.pb-app [data-type="overdrive"]  { --p-face: #d8a021; --p-face-2: #8f6410; --p-trim: #f0c463; }
+.pb-app [data-type="delay"]      { --p-face: #2773c8; --p-face-2: #154a88; --p-trim: #6aa6e8; }
+.pb-app [data-type="reverb"]     { --p-face: #7a3fc0; --p-face-2: #4c2380; --p-trim: #ab7ce6; }
+.pb-app [data-type="chorus"]     { --p-face: #1f9a78; --p-face-2: #11604a; --p-trim: #62cbb0; }
+
+/* ================= Status bar ================= */
+
+.pb-app #status-bar {
+  display: none;
+}
+
+/* ================= Responsive ================= */
+
+@media (max-width: 900px) {
+  .pb-app #input-section {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .pb-app .input-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .pb-app #vu-meter {
+    width: 140px;
+  }
+
+  .pb-app .tray-pedal {
+    width: 62px;
+    height: 78px;
+    padding: 7px 4px;
+  }
+
+  .pb-app #top-bar {
+    gap: 10px;
+    padding: 10px 14px;
+    min-height: 90px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pb-app #top-bar {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .pb-app #pedal-tray {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------------- Save / load boards ---------------- */
+.pb-app .pb-boards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pb-app .pb-board-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pb-app .pb-board-row.hidden { display: none; }
+
+.pb-app .pb-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+}
+.pb-app .pb-name-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+.pb-app .pb-name-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.pb-app .pb-board-btn {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.pb-app .pb-board-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pb-app .pb-board-select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.pb-app .pb-del-btn { padding: 9px 13px; }
+
+.pb-app .pb-board-msg {
+  min-height: 15px;
+  font-size: 12px;
+  font-family: var(--ui-font);
+  color: rgba(255, 255, 255, 0.78);
+}
+.pb-app .pb-board-msg.error { color: #ffb4a8; }
+
+/* =====================================================================
+   MOBILE / PHONE LAYOUT + TOUCH
+   Layout rules live in max-width media queries; touch-action has no effect
+   on mouse input. The reorder buttons show only when the primary pointer is
+   coarse (phones/tablets), so desktop is unchanged and keeps drag-to-reorder.
+   ===================================================================== */
+
+/* Knobs already adjust via Pointer Events (KnobControl.js). touch-action:none
+   lets a vertical finger-drag turn the knob instead of scrolling the page.
+   No effect on a mouse, so desktop behavior is identical. */
+.pb-app .knob canvas { touch-action: none; }
+
+/* Touch reorder controls (added by PedalBoard.js) — hidden by default;
+   on desktop pedals are reordered by dragging, so these never show there. */
+.pb-app .pb-reorder-group { display: none; }
+
+@media (pointer: coarse) {
+  .pb-app .pb-reorder-group { display: flex; gap: 14px; margin-top: 2px; }
+  .pb-app .pb-reorder {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 17px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pb-app .pb-reorder:active { background: rgba(0, 0, 0, 0.62); }
+  .pb-app .pb-reorder:disabled { opacity: 0.3; }
+}
+
+@media (max-width: 768px) {
+  /* Shrink each piece so the whole pedalboard fits without scrolling. The
+     container keeps overflow auto only as a safety net, so nothing is ever
+     cut off on very short screens. */
+  .app-container.pb-app { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .pb-app #app { height: auto; min-height: 100%; }
+
+  .pb-app #top-bar { min-height: 0; gap: 8px; padding: 8px 10px; }
+  .pb-app #input-section { padding: 8px 10px; gap: 6px; }
+  .pb-app .input-btn { padding: 7px 12px; font-size: 12px; }
+  .pb-app #vu-meter { width: 120px; }
+  .pb-app .meter-wrap { gap: 6px; }
+  .pb-app .pb-boards { gap: 6px; padding-top: 8px; }
+  .pb-app .pb-name-input,
+  .pb-app .pb-board-select { padding: 7px 10px; font-size: 16px; }  /* 16px avoids iOS focus-zoom */
+  .pb-app .pb-board-btn { padding: 7px 12px; }
+
+  .pb-app .tray-pedal { width: 54px; height: 68px; padding: 6px 3px; }
+  .pb-app .tray-pedal .name { font-size: 9px; }
+
+  /* Stack IN → board → OUT and keep the board compact. */
+  .pb-app #board-area { flex-wrap: wrap; gap: 4px; padding: 0 10px 12px; }
+  .pb-app #signal-label-in,
+  .pb-app #signal-label-out { width: 100%; text-align: center; }
+  .pb-app #pedal-board { min-height: 150px; width: 100%; padding: 16px; gap: 14px; }
+  .pb-app #board-hint { font-size: 14px; }
+  .pb-app .pedal { width: 120px; }
+
+  /* Instructions button: same level + same look as the Privacy button
+     (bottom-left), mirrored to the bottom-right, so the two match exactly. */
+  .pb-app .pb-help-btn {
+    position: fixed;
+    top: auto; left: auto;
+    bottom: 8px; right: 8px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 11px;
+    opacity: 0.9;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 5px 9px rgba(0, 0, 0, 0.25);
+  }
+  .pb-app .pb-help-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* On touch devices, pedals are added by tapping (not dragging), so swap the
+   drag-specific wording. Desktop (mouse / fine pointer) keeps the originals. */
+.pb-app .pb-hint-tap,
+#pb-modal .pb-instr-touch { display: none; }
+@media (pointer: coarse) {
+  .pb-app .pb-hint-drag,
+  #pb-modal .pb-instr-mouse { display: none; }
+  .pb-app .pb-hint-tap { display: inline; }
+  #pb-modal .pb-instr-touch { display: block; }
+}

@@ -1,4 +1,4 @@
-// scale.js — Scale Practice page: light up the notes of a chosen scale on the fretboard.
+// scale.js - Scale Practice page: light up the notes of a chosen scale on the fretboard.
 // Display-only: notes are not clickable and make no sound.
 
 import { registerTool } from '../state-store.js';
@@ -19,12 +19,12 @@ const DEGREE_LABELS = ["1", "♭2", "2", "♭3", "3", "4", "♭5", "5", "♭6", 
 // matching the fretboard's string dot positions.
 const OPEN_NOTES = ["e", "a", "d", "g", "b", "e"];
 
-// Fretboard geometry — must match the note positions in styles.css.
+// Fretboard geometry - must match the note positions in styles.css.
 const STRING_LEFT = [13, 35, 57, 79, 101, 123];                 // index 0..5 -> string 1..6
 const FRET_TOP = [0, 35, 90, 147, 205, 260, 310, 360, 405,      // index = fret 0..15
                   440, 470, 500, 530, 560, 590, 620];
 
-// Scale definitions — semitone offsets from the root.
+// Scale definitions - semitone offsets from the root.
 const SCALES = {
     major:          { label: "Major (Ionian)",     steps: [0, 2, 4, 5, 7, 9, 11] },
     natural_minor:  { label: "Natural Minor",       steps: [0, 2, 3, 5, 7, 8, 10] },

@@ -1,5 +1,5 @@
 /**
- * Pedal — a pedal instance on the board: DOM (name, LED, knobs, remove
+ * Pedal - a pedal instance on the board: DOM (name, LED, knobs, remove
  * button, footswitch) + its AudioWorkletNode. Knobs write straight to the
  * node's AudioParams; the LED/footswitch toggles the `bypass` param.
  */
@@ -151,7 +151,7 @@ export class Pedal {
   /**
    * Restore knob values + bypass from a saved snapshot. Defensive by design:
    * only finite numbers are applied, and KnobControl.setValue clamps each one
-   * to that knob's [min, max] — so a stale or tampered payload can never push a
+   * to that knob's [min, max] - so a stale or tampered payload can never push a
    * param out of its safe range. Unknown param keys are ignored.
    */
   applyState(state) {

@@ -1,5 +1,5 @@
 /**
- * DELAY — hand-rolled ring-buffer delay line with feedback.
+ * DELAY - hand-rolled ring-buffer delay line with feedback.
  *
  * Signal flow:
  *
@@ -18,12 +18,12 @@
  *
  * Two refinements that matter for sound quality:
  *
- * 1. FRACTIONAL READ — `delaySamples` is rarely an integer, so we read with
+ * 1. FRACTIONAL READ - `delaySamples` is rarely an integer, so we read with
  *    linear interpolation between the two neighbouring samples:
  *        y = s[i] · (1-frac) + s[i+1] · frac
  *    Without this, changing the time knob produces stair-step pitch jumps.
  *
- * 2. PARAMETER SMOOTHING — the time knob is smoothed with a one-pole filter
+ * 2. PARAMETER SMOOTHING - the time knob is smoothed with a one-pole filter
  *    so the read tap glides to its new position instead of jumping. Jumping
  *    would cause clicks; gliding produces the (musically pleasing) tape-style
  *    pitch bend while the knob is turned.

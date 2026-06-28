@@ -1,17 +1,17 @@
 -- =============================================================================
--- Guitar Lounge — auto-enable RLS on every new public table (safety net)
+-- Guitar Lounge - auto-enable RLS on every new public table (safety net)
 --
 -- This documents, in version control, the event trigger that was originally
 -- created directly in the Supabase Dashboard (see SECURITY.md §3). Keeping it
 -- here means the database's security posture is fully reproducible from the repo
--- — re-running 0001..0004 on a fresh project rebuilds the same guarantees.
+-- - re-running 0001..0004 on a fresh project rebuilds the same guarantees.
 --
 -- What it does: after ANY `CREATE TABLE ... ` in the `public` schema, it flips
 -- Row Level Security on automatically. Because every table also starts with NO
 -- policies (default-deny), a table created without an explicit policy is locked
 -- to everyone rather than silently world-readable through the anon key. It's a
 -- backstop for human error, NOT a replacement for writing owner-only policies
--- (see Rule 1) — RLS with no policy denies all access until policies are added.
+-- (see Rule 1) - RLS with no policy denies all access until policies are added.
 --
 -- Security hygiene (Rule 3): SECURITY DEFINER so it can alter tables it doesn't
 -- own, `set search_path = ''` so every reference is schema-qualified, and EXECUTE
