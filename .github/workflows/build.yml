@@ -1,0 +1,30 @@
+name: Build
+
+# Runs a production build on every PR into main and on every push to main,
+# so a broken build shows up as a red X (and a green check when it passes)
+# right on the pull request and the repo's home page.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: npm run build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build

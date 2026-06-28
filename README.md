@@ -10,6 +10,12 @@
   <a href="https://guitar-lounge.com">guitar-lounge.com</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Hettleman/Music-Lounge/actions/workflows/build.yml">
+    <img src="https://github.com/Hettleman/Music-Lounge/actions/workflows/build.yml/badge.svg" alt="Build status">
+  </a>
+</p>
+
 ---
 
 I play guitar and got tired of juggling four different apps and tabs to tune, find a scale, keep time, and mess around with effects. So I built one place that does all of it. No installs, no account required to use the tools, and the audio never leaves your machine.
