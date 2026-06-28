@@ -2,6 +2,7 @@
 
 import { supabase } from "../supabase.js";
 import { listTunings, saveTuning, updateTuning, renameTuning, deleteTuning } from "../db.js";
+import { registerTool } from "../state-store.js";
 
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const IN_TUNE_CENTS = 5;          // within ±5 cents counts as "in tune"
@@ -289,6 +290,31 @@ if (tuningSelect) {
     if (tuningRenameBtn) tuningRenameBtn.addEventListener("click", renameSavedTuning);
     if (editSaveBtn)     editSaveBtn.addEventListener("click", saveCustomTuning);
     if (editCancelBtn)   editCancelBtn.addEventListener("click", closeEditor);
+
+    // Preserve the selected tuning across a sign-in page reload. We also stash
+    // the six note names so the headstock is relabeled immediately on restore,
+    // even before a saved (custom) tuning has been re-fetched from the DB; if
+    // the value is a "saved:" id, populateSelect() reselects it once the user's
+    // tunings load. Notes are only applied if every one is a known pitch class.
+    registerTool("tuner", {
+        capture: () => ({ value: lastSelectedValue, notes: currentTuning?.notes || null }),
+        restore: (s) => {
+            if (!s || typeof s !== "object") return;
+            if (typeof s.value === "string") lastSelectedValue = s.value;
+            const notesOk = Array.isArray(s.notes) && s.notes.length === STRING_COUNT
+                && s.notes.every(n => n in PITCH_CLASS);
+            if (notesOk) {
+                applyTuning({ name: "", notes: s.notes });
+            } else {
+                const t = tuningFromValue(lastSelectedValue);
+                if (t) applyTuning(t);
+            }
+            if ([...tuningSelect.options].some(o => o.value === lastSelectedValue)) {
+                tuningSelect.value = lastSelectedValue;
+                updateDeleteBtn();
+            }
+        },
+    });
 
     // Load the signed-in user's tunings on every auth change. supabase-js emits
     // an INITIAL_SESSION event on startup, so this also covers the initial load

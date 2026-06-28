@@ -6,6 +6,7 @@ import { PedalBoard } from './ui/PedalBoard.js';
 import { PEDAL_TYPES } from './ui/Pedal.js';
 import { supabase } from '../supabase.js';
 import { listPedalboards, getPedalboard, savePedalboard, updatePedalboard, renamePedalboard, deletePedalboard } from '../db.js';
+import { registerTool } from '../state-store.js';
 
 const engine = new AudioEngine();
 
@@ -14,6 +15,14 @@ const latencyText = document.getElementById('latency-text');
 const setStatus = (msg) => { statusText.textContent = msg; };
 
 const board = new PedalBoard(document.getElementById('pedal-board'), engine, setStatus);
+
+// Preserve the dragged pedals + their settings across a sign-in page reload.
+// Reuses the same serialize()/loadBoard() used for saving boards, so the same
+// hardening applies: loadBoard skips unknown pedal types and clamps every knob.
+registerTool('pedalboard', {
+  capture: () => board.serialize(),
+  restore: (data) => board.loadBoard(data),
+});
 
 /* ---------------- pedal tray ---------------- */
 

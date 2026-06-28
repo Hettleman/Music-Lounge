@@ -44,9 +44,9 @@
 
   <!-- ===== Top navigation bar ===== -->
   <nav id="app-nav">
-    <h1 class="site-title">Guitar Lounge</h1>
+    <button type="button" id="site-title" class="site-title" title="Go to home">Guitar Lounge</button>
     <div class="nav-tabs">
-      <button class="nav-tab active" data-app="music-lounge">Fretboard Playground</button>
+      <button class="nav-tab" data-app="music-lounge">Fretboard Playground</button>
       <button class="nav-tab" data-app="scale-practice">Scale Practice</button>
       <button class="nav-tab" data-app="tuner">Tuner</button>
       <button class="nav-tab" data-app="metronome">Metronome</button>
@@ -68,8 +68,41 @@
     </div>
   </nav>
 
+  <!-- ===== Home / landing page ===== -->
+  <div id="home-app" class="app-container home-app">
+    <div class="home-stage">
+      <header class="home-hero">
+        <h2 class="home-title">Guitar Lounge</h2>
+        <p class="home-tagline">A free, privacy-first suite of guitar tools — everything runs right in your browser, no installs and no audio ever leaves your device. Pick a tool to get started.</p>
+      </header>
+
+      <div class="home-grid">
+        <button type="button" class="home-card" data-app="music-lounge">
+          <span class="home-card-name">Fretboard Playground</span>
+          <span class="home-card-desc">Click notes on the fretboard to build chords, add a capo, and hear them strummed.</span>
+        </button>
+        <button type="button" class="home-card" data-app="scale-practice">
+          <span class="home-card-name">Scale Practice</span>
+          <span class="home-card-desc">Light up any scale across the whole neck, by note name or scale degree.</span>
+        </button>
+        <button type="button" class="home-card" data-app="tuner">
+          <span class="home-card-name">Tuner</span>
+          <span class="home-card-desc">A chromatic tuner with standard and custom tunings, using your mic.</span>
+        </button>
+        <button type="button" class="home-card" data-app="metronome">
+          <span class="home-card-name">Metronome</span>
+          <span class="home-card-desc">Keep time with adjustable tempo, tap tempo, and time signatures.</span>
+        </button>
+        <button type="button" class="home-card" data-app="pedalboard">
+          <span class="home-card-name">Pedal Board</span>
+          <span class="home-card-desc">Build a live effects chain — distortion, delay, reverb and more — and record yourself.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== Guitar Lounge App ===== -->
-  <div id="music-lounge-app" class="app-container ml-app">
+  <div id="music-lounge-app" class="app-container ml-app hidden">
 
     <h2 class="logo">Fretboard Playground</h2>
     <div class="whole-guitar">
@@ -724,7 +757,10 @@
 
         <h3>Cookies and local storage</h3>
         <p>We do not use advertising or tracking cookies. We use only the browser storage needed to
-        keep you logged in, as described above. Our traffic analytics (above) is cookieless.</p>
+        keep you logged in, plus a small, temporary note of which tool you were using and your
+        unsaved settings so they survive signing in. That note stays in your browser for the current
+        session only, is never sent to us, and is cleared when you close the tab. Our traffic
+        analytics (above) is cookieless.</p>
 
         <h3>Keeping and deleting your data</h3>
         <p>We keep your account details for as long as your account exists. You can delete your
