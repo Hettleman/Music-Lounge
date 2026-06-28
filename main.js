@@ -31,6 +31,9 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 document.getElementById('ml-help-btn').addEventListener('click', () => openModal('ml-modal'));
 document.getElementById('pb-help-btn').addEventListener('click', () => openModal('pb-modal'));
+document.getElementById('sp-help-btn').addEventListener('click', () => openModal('sp-modal'));
+document.getElementById('tuner-help-btn').addEventListener('click', () => openModal('tuner-modal'));
+document.getElementById('metro-help-btn').addEventListener('click', () => openModal('metro-modal'));
 
 document.querySelectorAll('.site-modal-close').forEach(btn => {
   btn.addEventListener('click', () => closeModal(btn.dataset.modal));
