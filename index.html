@@ -342,6 +342,8 @@
       <div class="sp-hint">Pick a root note and a scale to light up the fretboard.</div>
     </div>
 
+    <button class="ml-help-btn" id="sp-help-btn">Instructions</button>
+
   </div>
 
   <!-- ===== PedalBoard App ===== -->
@@ -492,6 +494,8 @@
 
     </div>
 
+    <button class="ml-help-btn" id="tuner-help-btn">Instructions</button>
+
   </div>
 
   <!-- ===== Metronome App ===== -->
@@ -535,6 +539,8 @@
       </div>
     </div>
     </div>
+
+    <button class="ml-help-btn" id="metro-help-btn">Instructions</button>
   </div>
 
   <!-- ===== Guitar Lounge instructions modal ===== -->
@@ -571,6 +577,50 @@
         <div class="site-modal-item">9. Always use headphones when using the mic to avoid feedback!</div>
       </div>
       <button class="site-modal-close" data-modal="pb-modal">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ===== Scale Practice instructions modal ===== -->
+  <div id="sp-modal" class="site-modal hidden">
+    <div class="site-modal-box">
+      <div class="site-modal-header">INSTRUCTIONS</div>
+      <div class="site-modal-body">
+        <div class="site-modal-item">1. Pick a Root Note from the SCALE panel</div>
+        <div class="site-modal-item">2. Pick a Scale Type to light up the fretboard</div>
+        <div class="site-modal-item">3. The glowing dots show every note of that scale across the neck</div>
+        <div class="site-modal-item">4. Switch Labels between note names and scale degrees</div>
+      </div>
+      <button class="site-modal-close" data-modal="sp-modal">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ===== Tuner instructions modal ===== -->
+  <div id="tuner-modal" class="site-modal hidden">
+    <div class="site-modal-box">
+      <div class="site-modal-header">INSTRUCTIONS</div>
+      <div class="site-modal-body">
+        <div class="site-modal-item">1. Click Start Tuner and allow microphone access</div>
+        <div class="site-modal-item">2. Play one string at a time</div>
+        <div class="site-modal-item">3. The big letter shows the closest note; the needle shows how flat or sharp you are</div>
+        <div class="site-modal-item">4. Center the needle to be in tune</div>
+        <div class="site-modal-item">5. Pick a TUNING preset, or create and save your own custom tuning</div>
+        <div class="site-modal-item">6. Use headphones to avoid feedback into the mic</div>
+      </div>
+      <button class="site-modal-close" data-modal="tuner-modal">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ===== Metronome instructions modal ===== -->
+  <div id="metro-modal" class="site-modal hidden">
+    <div class="site-modal-box">
+      <div class="site-modal-header">INSTRUCTIONS</div>
+      <div class="site-modal-body">
+        <div class="site-modal-item">1. Set the tempo with − / +, the slider, or by clicking the BPM number to type one</div>
+        <div class="site-modal-item">2. Or tap TAP a few times to set the tempo by feel</div>
+        <div class="site-modal-item">3. Choose a time signature</div>
+        <div class="site-modal-item">4. Click START - the pendulum swings and the dots mark each beat</div>
+      </div>
+      <button class="site-modal-close" data-modal="metro-modal">GOT IT</button>
     </div>
   </div>
 
