@@ -1,5 +1,6 @@
 import * as chords from './chords.js';
 import { playNote, playStrum } from './audio.js';
+import { registerTool } from '../state-store.js';
 var chromaticScale = ["a", "as", "b", "c", "cs", "d", "ds", "e", "f", "fs", "g", "gs"];
 const defaultOpenNotes = {
     "1": "e",
@@ -240,7 +241,7 @@ document.querySelector('.strum').addEventListener('click', function () {
     playStrum(usersNotes);
 });
 
-document.querySelector('.clear-btn').addEventListener('click', function () {
+function resetBoard() {
     // Deselect all highlighted user note dots
     usersNotes.forEach(n => {
         if (n.source === 'user') {
@@ -285,7 +286,86 @@ document.querySelector('.clear-btn').addEventListener('click', function () {
 
     // Clear chord display
     chordLabelText.textContent = '';
-});
+}
+
+document.querySelector('.clear-btn').addEventListener('click', resetBoard);
+
+// ===== State capture / restore (used to survive a sign-in page reload) =====
+// Snapshot only the user's choices; the open-string defaults are rebuilt on
+// restore. See state-store.js for the (unchanged) security model.
+function captureBoardState() {
+    return {
+        notes: usersNotes
+            .filter(n => n.source === 'user')
+            .map(n => ({ string: n.string, note: n.note, fret: n.fret })),
+        muted: [...mutedStrings],
+        capoState: { ...capoState },
+        capoFret,
+        capo: (() => {
+            const el = document.getElementById('capo');
+            return el ? { left: el.style.left, top: el.style.top, width: el.style.width } : null;
+        })(),
+    };
+}
+
+function restoreBoardState(s) {
+    if (!s || typeof s !== 'object') return;
+    resetBoard();
+
+    // Capo element position (cosmetic — keeps the silver bar where it was).
+    const el = document.getElementById('capo');
+    if (el && s.capo && typeof s.capo === 'object') {
+        if (s.capo.left)  el.style.left = s.capo.left;
+        if (s.capo.top)   el.style.top = s.capo.top;
+        if (s.capo.width) el.style.width = s.capo.width;
+    }
+
+    // Capo logical state + apply the capo's notes to the strings it covers.
+    capoState = (s.capoState && typeof s.capoState === 'object') ? { ...s.capoState } : {};
+    capoFret = (typeof s.capoFret === 'number') ? s.capoFret : null;
+    for (const [strNum, note] of Object.entries(capoState)) {
+        if (!chromaticScale.includes(String(note).toLowerCase())) continue;  // allow-list
+        const box = document.querySelector(`.String-${strNum}-Note`);
+        if (box) box.textContent = String(note).toUpperCase();
+        updateUsersNotes(String(note).toLowerCase(), strNum, 'capo');
+    }
+
+    // Muted strings.
+    (Array.isArray(s.muted) ? s.muted : []).forEach(raw => {
+        const strNum = String(raw);
+        if (!['1', '2', '3', '4', '5', '6'].includes(strNum)) return;
+        if (mutedStrings.has(strNum)) return;
+        mutedStrings.add(strNum);
+        const btn = document.querySelector(`.mute-btn[data-string="${strNum}"]`);
+        if (btn) btn.classList.add('muted');
+        const box = document.querySelector(`.String-${strNum}-Note`);
+        if (box) box.textContent = '';
+        usersNotes = usersNotes.filter(n => n.string !== strNum);
+    });
+
+    // User-selected notes (only notes from the fixed chromatic allow-list).
+    (Array.isArray(s.notes) ? s.notes : []).forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const strNum = String(item.string);
+        const note = String(item.note).toLowerCase();
+        if (!['1', '2', '3', '4', '5', '6'].includes(strNum)) return;
+        if (!chromaticScale.includes(note)) return;
+        if (mutedStrings.has(strNum)) return;
+
+        const elements = document.getElementsByClassName(note);
+        for (let dot of elements) {
+            if (dot.getAttribute('data-string') === strNum) {
+                dot.style.backgroundColor = '#ffaa00';
+                dot.classList.add('note-active');
+            }
+        }
+        const box = document.querySelector(`.String-${strNum}-Note`);
+        if (box) box.textContent = note.toUpperCase();
+        updateUsersNotes(note, strNum, 'user', typeof item.fret === 'number' ? item.fret : null);
+    });
+}
+
+registerTool('fretboard', { capture: captureBoardState, restore: restoreBoardState });
 
 
 /////////// capo.js ///////////

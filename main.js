@@ -2,6 +2,7 @@
 
 import { supabase } from './supabase.js';
 import { deleteOwnAccount } from './db.js';
+import { saveSnapshot, takeSnapshot, restoreTools } from './state-store.js';
 
 import './nav.css';
 import './music-lounge/styles.css';
@@ -207,6 +208,10 @@ signupForm.addEventListener('submit', async (e) => {
 // OAuth is a full-page redirect, so it bypasses the email/password CAPTCHA.
 // Supabase sends the user to Google, then back to our origin with a session.
 async function signInWithGoogle(btn) {
+  // Google OAuth is a full-page redirect that reloads the site on return, which
+  // would reset every tool. Snapshot the current tab + unsaved work first so we
+  // can put the user right back where they were (see state-store.js).
+  saveSnapshot(currentApp);
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: window.location.origin },
@@ -441,28 +446,35 @@ supabase.auth.getSession().then(({ data }) => {
   renderAuth(data.session);
 });
 
-// ===== Nav tab switching =====
+// ===== Nav / page switching =====
+// One switcher drives the nav tabs, the "Guitar Lounge" wordmark (→ home), and
+// the tool cards on the home landing page. 'home' is just another app-container
+// with no matching tab, so no tab shows active while it's open.
 const tabs = document.querySelectorAll('.nav-tab');
 const apps = document.querySelectorAll('.app-container');
+let currentApp = 'home';
+
+function showApp(target) {
+  currentApp = target;
+
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.app === target));
+  apps.forEach(app => app.classList.toggle('hidden', app.id !== `${target}-app`));
+
+  fitVisibleGuitars();
+  setAudioSessionForTab(target);
+}
 
 tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    const target = tab.dataset.app;
+  tab.addEventListener('click', () => showApp(tab.dataset.app));
+});
 
-    tabs.forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
+// "Guitar Lounge" wordmark (top-left) → home.
+const siteTitle = document.getElementById('site-title');
+if (siteTitle) siteTitle.addEventListener('click', () => showApp('home'));
 
-    apps.forEach(app => {
-      if (app.id === `${target}-app`) {
-        app.classList.remove('hidden');
-      } else {
-        app.classList.add('hidden');
-      }
-    });
-
-    fitVisibleGuitars();
-    setAudioSessionForTab(target);
-  });
+// Home landing-page cards → their tool.
+document.querySelectorAll('#home-app [data-app]').forEach(card => {
+  card.addEventListener('click', () => showApp(card.dataset.app));
 });
 
 // ===== Mobile: fit the fretboard / scale-practice guitar =====
@@ -600,8 +612,20 @@ function setAudioSessionForTab(target) {
   audioSessionType = MIC_TABS.has(target) ? 'auto' : 'playback';
   applyAudioSession();
 }
-setAudioSessionForTab('music-lounge');   // default tab on load
+setAudioSessionForTab('home');   // default page on load
 // Re-assert on the first gestures too, in case iOS resets the session.
 ['pointerdown', 'touchend', 'keydown'].forEach(evt =>
   window.addEventListener(evt, applyAudioSession, { capture: true, passive: true })
 );
+
+// ===== Initial page =====
+// Runs last, after every tool module and helper above is defined. If we just
+// returned from an OAuth sign-in, restore the tab + unsaved work; otherwise
+// open the home landing page.
+const __snapshot = takeSnapshot();
+if (__snapshot) {
+  showApp(__snapshot.activeApp || 'home');
+  restoreTools(__snapshot.tools);   // async; tools refill in place
+} else {
+  showApp('home');
+}

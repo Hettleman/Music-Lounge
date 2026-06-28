@@ -1,6 +1,8 @@
 // scale.js — Scale Practice page: light up the notes of a chosen scale on the fretboard.
 // Display-only: notes are not clickable and make no sound.
 
+import { registerTool } from '../state-store.js';
+
 // Chromatic order (standard, sharps).
 const CHROMATIC = ["c", "cs", "d", "ds", "e", "f", "fs", "g", "gs", "a", "as", "b"];
 
@@ -116,4 +118,21 @@ if (rootSelect && scaleSelect && labelSelect && notesLayer) {
     rootSelect.addEventListener("change", render);
     scaleSelect.addEventListener("change", render);
     labelSelect.addEventListener("change", render);
+
+    // Preserve the chosen scale across a sign-in page reload. Each value is only
+    // applied if it's still a valid <option>, so a stale snapshot can't inject
+    // anything the dropdowns don't already offer.
+    const setIfValid = (sel, val) => {
+        if (val && [...sel.options].some(o => o.value === val)) sel.value = val;
+    };
+    registerTool("scale", {
+        capture: () => ({ root: rootSelect.value, scale: scaleSelect.value, label: labelSelect.value }),
+        restore: (s) => {
+            if (!s || typeof s !== "object") return;
+            setIfValid(rootSelect, s.root);
+            setIfValid(scaleSelect, s.scale);
+            setIfValid(labelSelect, s.label);
+            render();
+        },
+    });
 }

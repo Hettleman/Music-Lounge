@@ -1,5 +1,7 @@
 // metronome.js — Web Audio scheduler-based metronome
 
+import { registerTool } from '../state-store.js';
+
 const SCHEDULES_AHEAD = 0.1;   // seconds to schedule ahead
 const TICK_INTERVAL   = 25;    // ms between scheduler checks
 
@@ -161,3 +163,24 @@ document.getElementById('metro-plus' ).addEventListener('click', () => setBpm(bp
 // ---- Init ----
 setBpm(100);
 buildDots();
+
+// ---- State capture / restore (survive a sign-in page reload) ----
+// Only the BPM and time signature are preserved; playback never auto-resumes
+// (audio requires a fresh user gesture). setBpm clamps to 40–240.
+registerTool('metronome', {
+  capture: () => ({ bpm, beats: beatsPerBar }),
+  restore: (s) => {
+    if (!s || typeof s !== 'object') return;
+    if (typeof s.bpm === 'number' && Number.isFinite(s.bpm)) setBpm(s.bpm);
+    if (typeof s.beats === 'number') {
+      const btn = [...sigBtns].find(b => Number(b.dataset.beats) === s.beats);
+      if (btn) {
+        sigBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        beatsPerBar = s.beats;
+        currentBeat = 0;
+        buildDots();
+      }
+    }
+  },
+});
