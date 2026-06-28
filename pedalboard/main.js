@@ -1,5 +1,5 @@
 /**
- * pedalboard/main.js — PedalBoard app bootstrap
+ * pedalboard/main.js - PedalBoard app bootstrap
  */
 import { AudioEngine } from './audio/AudioEngine.js';
 import { PedalBoard } from './ui/PedalBoard.js';
@@ -105,7 +105,7 @@ function setBoardMsg(text, isError = false) {
 
 function renderBoardOptions(selectId = '') {
   // Rebuild the dropdown from scratch. textContent keeps user-supplied names
-  // inert — no HTML is ever parsed from saved data.
+  // inert - no HTML is ever parsed from saved data.
   boardSelect.textContent = '';
   const placeholder = document.createElement('option');
   placeholder.value = '';
@@ -204,7 +204,7 @@ renameBtn.addEventListener('click', async () => {
   if (clash && !window.confirm(`A board called “${clash.name}” already exists. Use this name anyway?`)) return;
   renameBtn.disabled = true;
   try {
-    const row = await renamePedalboard(id, name);  // name only — board payload untouched
+    const row = await renamePedalboard(id, name);  // name only - board payload untouched
     upsertLocalBoard(row);
     renderBoardOptions(id);
     setBoardMsg(`Renamed to “${name}”.`);
@@ -233,7 +233,7 @@ deleteBtn.addEventListener('click', async () => {
 
 // Load the signed-in user's boards whenever auth state changes. supabase-js
 // emits an INITIAL_SESSION event on startup, so this also covers the initial
-// load — no separate getSession() fetch needed (avoids a duplicate list query
+// load - no separate getSession() fetch needed (avoids a duplicate list query
 // on every page load). Signing out clears the in-memory list.
 supabase.auth.onAuthStateChange((_event, session) => {
   if (session?.user) refreshBoards();
@@ -266,7 +266,7 @@ micBtn.addEventListener('click', async () => {
   }
   try {
     await engine.enableMic();
-    setStatus('mic live — plug in and play (use headphones to avoid feedback)');
+    setStatus('mic live - plug in and play (use headphones to avoid feedback)');
   } catch (err) {
     setStatus(`mic error: ${err.message}`);
   }
@@ -279,7 +279,7 @@ stopBtn.addEventListener('click', () => {
   updateSourceUI();
 });
 
-/* Input monitoring toggle — hear yourself live or not. Off by default; the
+/* Input monitoring toggle - hear yourself live or not. Off by default; the
  * engine remembers the flag even before the audio context exists, and recording
  * is unaffected by it (the record tap sits before the monitor gain). */
 const monitorToggle = document.getElementById('monitor-toggle');
@@ -287,8 +287,8 @@ engine.setMonitor(monitorToggle.checked);   // sync engine to the control's init
 monitorToggle.addEventListener('change', () => {
   engine.setMonitor(monitorToggle.checked);
   setStatus(monitorToggle.checked
-    ? 'monitoring on — you can hear yourself (use headphones to avoid feedback)'
-    : "monitoring off — you won't hear yourself live, but recording still captures everything");
+    ? 'monitoring on - you can hear yourself (use headphones to avoid feedback)'
+    : "monitoring off - you won't hear yourself live, but recording still captures everything");
 });
 
 /* ---------------- record / playback (wet, post-effects) ----------------
@@ -306,13 +306,13 @@ monitorToggle.addEventListener('change', () => {
  *     HTMLAudioElement, revoked the instant playback ends. This is required on
  *     iOS: after getUserMedia, the AudioContext output is routed to the silent
  *     earpiece, so a media element (loud media route) is the only reliable way
- *     to hear a take back. The object URL is same-origin and tab-scoped — it is
- *     just an in-memory handle to the Blob, not a copy on disk or network — so
+ *     to hear a take back. The object URL is same-origin and tab-scoped - it is
+ *     just an in-memory handle to the Blob, not a copy on disk or network - so
  *     the take still never leaves this tab. The strict CSP carries `media-src
  *     blob:` for exactly (and only) this.
  *   - Recording is capped to bound memory and auto-stops at the cap.
  *   - We can't defend against malware/devtools/extensions already running on the
- *     user's own machine — no website can — but nothing here widens that surface.
+ *     user's own machine - no website can - but nothing here widens that surface.
  */
 const recBtn = document.getElementById('rec-btn');
 const playBtn = document.getElementById('play-btn');
@@ -361,7 +361,7 @@ async function startRecording() {
   isRecording = true;              // claim synchronously so a fast double-click can't double-start
   updateRecUI();
 
-  // Recording always uses the mic, so turn it on automatically — you can't
+  // Recording always uses the mic, so turn it on automatically - you can't
   // record without it. Clicking REC is a user gesture, so getUserMedia may
   // prompt for permission here; if it's denied/unavailable, abort the take.
   if (engine.sourceKind !== 'mic') {
@@ -407,7 +407,7 @@ async function startRecording() {
     if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
     if (recCapId) { clearTimeout(recCapId); recCapId = null; }
     recLabel.textContent = recordedBlob ? 'recording ready' : 'no recording';
-    setStatus(recordedBlob ? 'recording captured with your effects — press play' : 'nothing was recorded');
+    setStatus(recordedBlob ? 'recording captured with your effects - press play' : 'nothing was recorded');
     updateRecUI();
   };
 
@@ -463,7 +463,7 @@ async function startPlayback() {
   // routed to the quiet earpiece, so a buffer played via ctx.destination is
   // silent; a media element uses the normal (loud) media route and is immune to
   // this. The object URL is same-origin, tab-scoped, and revoked the instant
-  // playback ends — the take still lives only in this tab's RAM (never disk or
+  // playback ends - the take still lives only in this tab's RAM (never disk or
   // network). This is why the CSP carries `media-src blob:`.
   teardownPlaybackEl();
   try {

@@ -1,20 +1,20 @@
-// db.js — secure, efficient data-access helpers for the "save" features.
+// db.js - secure, efficient data-access helpers for the "save" features.
 //
 // Security model (unchanged): every read/write goes through the anon key +
 // Postgres RLS, scoped to auth.uid() (see supabase/migrations/0001..0003).
-//   * The client never sends user_id — the column DEFAULT auth.uid() stamps it
+//   * The client never sends user_id - the column DEFAULT auth.uid() stamps it
 //     in the DB and the INSERT policy's WITH CHECK still forces it to match.
 //   * Inputs are validated/clamped client-side too (defense in depth; the DB
 //     has the real CHECK constraints).
 //
 // Efficiency notes:
 //   * List queries select only the light columns (never the heavy `board`
-//     JSON) and are bounded with .limit() — the heavy payload is fetched on
+//     JSON) and are bounded with .limit() - the heavy payload is fetched on
 //     demand via getPedalboard().
 //   * Inserts/updates RETURN the affected row (.select().single()) so callers
 //     can update their in-memory cache without a second round-trip.
 //   * ensureSignedIn() uses getSession() (local, no network) instead of
-//     getUser() (which hits the Auth server) — RLS re-verifies ownership
+//     getUser() (which hits the Auth server) - RLS re-verifies ownership
 //     server-side regardless.
 //
 // Apply supabase/migrations/0001..0003 before using any of this.
@@ -30,13 +30,13 @@ async function ensureSignedIn() {
 
 function cleanName(name) {
   const n = String(name ?? '').trim();
-  if (n.length < 1 || n.length > 120) throw new Error('Name must be 1–120 characters.');
+  if (n.length < 1 || n.length > 120) throw new Error('Name must be 1-120 characters.');
   return n;
 }
 
 // ---------------- Pedal boards ----------------
 
-// Light list for the dropdown — deliberately omits the (up to 64 KB) `board`
+// Light list for the dropdown - deliberately omits the (up to 64 KB) `board`
 // payload. Bounded by the per-user row cap; the limit is belt-and-suspenders.
 export async function listPedalboards() {
   const { data, error } = await supabase
@@ -85,7 +85,7 @@ export async function updatePedalboard(id, name, board) {
   return data;
 }
 
-// Rename only — never resends the heavy board payload.
+// Rename only - never resends the heavy board payload.
 export async function renamePedalboard(id, name) {
   const { data, error } = await supabase
     .from('saved_pedalboards')
@@ -104,7 +104,7 @@ export async function deletePedalboard(id) {
 
 // ---------------- Custom tunings ----------------
 
-// `notes` is small (capped at 4 KB), so it's cheap to include in the list —
+// `notes` is small (capped at 4 KB), so it's cheap to include in the list -
 // no separate on-demand fetch needed for tunings.
 export async function listTunings() {
   const { data, error } = await supabase
@@ -118,7 +118,7 @@ export async function listTunings() {
 
 function cleanNotes(notes) {
   if (!Array.isArray(notes) || notes.length < 1 || notes.length > 12) {
-    throw new Error('A tuning needs 1–12 notes.');
+    throw new Error('A tuning needs 1-12 notes.');
   }
   return notes.map((n) => String(n).trim().slice(0, 8));
 }
@@ -145,7 +145,7 @@ export async function updateTuning(id, name, notes) {
   return data;
 }
 
-// Rename only — keeps the existing notes untouched.
+// Rename only - keeps the existing notes untouched.
 export async function renameTuning(id, name) {
   const { data, error } = await supabase
     .from('saved_tunings')

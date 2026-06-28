@@ -1,5 +1,5 @@
 -- =============================================================================
--- Guitar Lounge — secure schema for the two planned features (see TODO.txt):
+-- Guitar Lounge - secure schema for the two planned features (see TODO.txt):
 --   1. Save pedal boards
 --   2. Save custom tunings
 --

@@ -1,12 +1,12 @@
 /**
- * AudioEngine — owns the AudioContext, input sources, and the pedal chain.
+ * AudioEngine - owns the AudioContext, input sources, and the pedal chain.
  *
  * Graph layout:
  *
  *   mic source ─► inputBus ─► [pedal worklet nodes] ─► masterGain ─► monitorGain ─► destination
  *                     │                                     │         (0/1 = input monitoring)
  *                     │                                     └─► recordDest (optional wet tap → MediaRecorder)
- *                     └─► analyser (input VU meter — UI only, not in the signal path)
+ *                     └─► analyser (input VU meter - UI only, not in the signal path)
  *
  * Chain management strategy: pedals are AudioWorkletNodes kept alive for the
  * lifetime of the pedal instance. Whenever the board changes (add / remove /
@@ -37,7 +37,7 @@ export class AudioEngine {
     this.micStream = null;
     this.micSource = null;
     this.sourceKind = null;    // 'mic' | null
-    this.recordDest = null;    // MediaStreamAudioDestinationNode — the wet (post-effects) record tap
+    this.recordDest = null;    // MediaStreamAudioDestinationNode - the wet (post-effects) record tap
     this.recordTapActive = false; // is that tap currently connected to masterGain?
     this.playbackSource = null;   // AudioBufferSourceNode used for playback
   }
@@ -47,7 +47,7 @@ export class AudioEngine {
     if (this.ctx) return;
 
     // 'interactive' asks the UA for the smallest stable render quantum
-    // scheduling — the right hint for live instrument processing.
+    // scheduling - the right hint for live instrument processing.
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
 
     this.inputBus = this.ctx.createGain();
@@ -56,12 +56,12 @@ export class AudioEngine {
 
     // Monitor gain sits BETWEEN masterGain and the speakers. The record tap is
     // taken off masterGain (before this), so muting the monitor never changes
-    // what gets recorded — it only controls whether you HEAR yourself live.
+    // what gets recorded - it only controls whether you HEAR yourself live.
     this.monitorGain = this.ctx.createGain();
     this.monitorGain.gain.value = this.monitorOn ? 1 : 0;
     this.monitorGain.connect(this.ctx.destination);
 
-    // Input level meter tap (parallel — does not affect the signal path)
+    // Input level meter tap (parallel - does not affect the signal path)
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 1024;
     this.inputBus.connect(this.analyser);
@@ -69,7 +69,7 @@ export class AudioEngine {
     // Fetch the reverb wasm binary on the main thread; AudioWorkletGlobalScope
     // has no fetch(), so the bytes are handed to the processor at construction.
     const wasmResp = await fetch(new URL('./wasm/reverb.wasm', import.meta.url));
-    if (!wasmResp.ok) throw new Error('failed to load reverb.wasm — run `npm run build:wasm`');
+    if (!wasmResp.ok) throw new Error('failed to load reverb.wasm - run `npm run build:wasm`');
     this.wasmBytes = await wasmResp.arrayBuffer();
 
     // Register every pedal's AudioWorkletProcessor
@@ -129,17 +129,17 @@ export class AudioEngine {
     }
     prev.connect(this.masterGain);
     // Speaker path runs through monitorGain (which stays wired to destination);
-    // the gain value — not a disconnect — is what mutes monitoring, so the graph
+    // the gain value - not a disconnect - is what mutes monitoring, so the graph
     // always reaches a destination and the VU meter keeps updating.
     this.masterGain.connect(this.monitorGain);
-    // A full rewire disconnects masterGain, which also drops the record tap —
+    // A full rewire disconnects masterGain, which also drops the record tap -
     // re-attach it so a recording survives adding/removing/reordering pedals.
     if (this.recordTapActive && this.recordDest) this.masterGain.connect(this.recordDest);
 
     this.chain = [...nodes];
   }
 
-  /** Live guitar/mic input. Disables browser voice processing — those
+  /** Live guitar/mic input. Disables browser voice processing - those
    *  "helpers" (echo cancellation, AGC, noise suppression) mangle guitar. */
   async enableMic() {
     await this.init();
@@ -170,7 +170,7 @@ export class AudioEngine {
   }
 
   /**
-   * Input monitoring — whether the live input is played back to the speakers so
+   * Input monitoring - whether the live input is played back to the speakers so
    * the user can hear themselves. Off by default (avoids feedback on the
    * computer mic); turn on when monitoring through headphones / a guitar rig.
    * This only changes the monitor gain, so recording is completely unaffected.
@@ -187,7 +187,7 @@ export class AudioEngine {
   /**
    * Start tapping the master output and return its MediaStream. The tap sits
    * AFTER the pedal chain (masterGain), so whatever a recorder captures from
-   * this stream already has the chosen effects baked in — it is NOT re-applied
+   * this stream already has the chosen effects baked in - it is NOT re-applied
    * on playback. The tap runs in parallel with the speakers, so it never alters
    * what the user hears. The captured audio lives only in the caller's memory.
    */

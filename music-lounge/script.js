@@ -68,7 +68,7 @@ function toggleMute(stringNum) {
     const displayBox = document.querySelector(`.String-${stringNum}-Note`);
 
     if (mutedStrings.has(stringNum)) {
-        // Unmute — restore capo or open note
+        // Unmute - restore capo or open note
         mutedStrings.delete(stringNum);
         if (btn) btn.classList.remove('muted');
         const capoNote = capoState[stringNum];
@@ -77,7 +77,7 @@ function toggleMute(stringNum) {
         if (displayBox) displayBox.textContent = note.toUpperCase();
         updateUsersNotes(note, stringNum, source);
     } else {
-        // Mute — deselect any user note visually, clear display, remove from usersNotes
+        // Mute - deselect any user note visually, clear display, remove from usersNotes
         const existingNote = usersNotes.find(n => n.string === stringNum && n.source === "user");
         if (existingNote) {
             const elements = document.getElementsByClassName(existingNote.note);
@@ -312,7 +312,7 @@ function restoreBoardState(s) {
     if (!s || typeof s !== 'object') return;
     resetBoard();
 
-    // Capo element position (cosmetic — keeps the silver bar where it was).
+    // Capo element position (cosmetic - keeps the silver bar where it was).
     const el = document.getElementById('capo');
     if (el && s.capo && typeof s.capo === 'object') {
         if (s.capo.left)  el.style.left = s.capo.left;

@@ -1,5 +1,5 @@
 /**
- * REVERB — AudioWorklet host for the WebAssembly Schroeder reverb kernel.
+ * REVERB - AudioWorklet host for the WebAssembly Schroeder reverb kernel.
  *
  * The DSP itself (4 parallel damped comb filters → 2 series allpass
  * filters) lives in audio/wasm/reverb.c, compiled with Emscripten to a
@@ -18,7 +18,7 @@
  *   once before any exported function (it runs C static initialisers).
  * - Per-sample calls (reverb_process) cross the JS↔WASM boundary 128 times
  *   per block per channel. That boundary is cheap in modern engines
- *   (~nanoseconds — no copying, floats pass in registers), and it keeps the
+ *   (~nanoseconds - no copying, floats pass in registers), and it keeps the
  *   C API exactly as specified. A production version would process whole
  *   blocks through linear memory instead.
  * - The C kernel holds ONE state (static buffers), so we run it mono:

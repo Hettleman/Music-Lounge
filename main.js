@@ -1,4 +1,4 @@
-// main.js — nav switching + app initialization
+// main.js - nav switching + app initialization
 
 import { supabase } from './supabase.js';
 import { deleteOwnAccount } from './db.js';
@@ -98,7 +98,7 @@ window.onloadTurnstileCallback = () => {
   }
 };
 
-// Turnstile tokens are single-use — reset the widget after every submit attempt.
+// Turnstile tokens are single-use - reset the widget after every submit attempt.
 function resetCaptcha(form) {
   captcha[form].token = null;
   if (captchaEnabled && window.turnstile && captcha[form].widgetId !== null) {
@@ -189,7 +189,7 @@ signupForm.addEventListener('submit', async (e) => {
   }
   signupForm.reset();
   if (data.session) {
-    // Email confirmation disabled — they're signed in already.
+    // Email confirmation disabled - they're signed in already.
     msg.textContent = '';
     closeModal('signup-modal');
   } else {
@@ -485,7 +485,7 @@ document.querySelectorAll('#home-app [data-app]').forEach(card => {
 // just above a clear strip that holds the corner Privacy/Instructions buttons
 // (so neither covers the fretboard). The chord/scale panel is then centered in
 // the gap to the right of the neck, vertically centered in the stage. Computed
-// per-device by measuring, so it's exact on any screen — not a fixed guess.
+// per-device by measuring, so it's exact on any screen - not a fixed guess.
 const phoneMQ = window.matchMedia('(max-width: 768px)');
 const BOTTOM_STRIP = 46;   // clear band at the bottom for the corner buttons
 
@@ -528,7 +528,7 @@ function fitGuitar(app) {
 
   // Horizontal: translateX moves the neck 1:1 in screen px. Anchor the widest
   // top element (the headstock, wider than the fretboard) to ~6px from the left
-  // edge — as far left as possible without ever clipping.
+  // edge - as far left as possible without ever clipping.
   guitar.style.setProperty('--ml-guitar-shift', '0px');
   const leftEl = app.querySelector('.headstock-rectangle') || fretboard;
   guitar.style.setProperty('--ml-guitar-shift', (6 - leftEl.getBoundingClientRect().left) + 'px');
@@ -593,11 +593,11 @@ if (navTabs) {
 
 // ===== Audio session (mobile/iOS) =====
 // On iOS, output-only Web Audio is routed to a session the hardware mute switch
-// silences — that's why the fretboard notes and the metronome were silent while
+// silences - that's why the fretboard notes and the metronome were silent while
 // the tuner's mic still worked (mic/record sessions ignore the mute switch).
 // Declaring a "playback" session makes iOS ignore the mute switch for those
 // output-only tools. The tuner and pedalboard use the microphone, so we leave
-// them on "auto" (the default that currently works) — "playback" forbids
+// them on "auto" (the default that currently works) - "playback" forbids
 // recording and would break their mic input. The API is absent on desktop
 // browsers, so this is a complete no-op there; desktop audio is unchanged.
 const MIC_TABS = new Set(['tuner', 'pedalboard']);
@@ -606,7 +606,7 @@ let audioSessionType = 'playback';
 function applyAudioSession() {
   try {
     if (navigator.audioSession) navigator.audioSession.type = audioSessionType;
-  } catch (_) { /* unsupported — ignore */ }
+  } catch (_) { /* unsupported - ignore */ }
 }
 function setAudioSessionForTab(target) {
   audioSessionType = MIC_TABS.has(target) ? 'auto' : 'playback';

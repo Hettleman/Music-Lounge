@@ -1,4 +1,4 @@
-/* ================= PedalBoard — scoped under .pb-app ================= */
+/* ================= PedalBoard - scoped under .pb-app ================= */
 
 .pb-app {
   --bg: #e3d1b8;
@@ -28,7 +28,7 @@
 
 /* ================= Top bar ================= */
 
-/* The toolbar itself sits on the plain page background — only the title banner
+/* The toolbar itself sits on the plain page background - only the title banner
    above is olive (matching the header height on every other page). The pedal
    tray gets its own little wood shelf; the MIC controls do not. */
 .pb-app #top-bar {
@@ -61,7 +61,7 @@
 
 .pb-app .input-controls { display: flex; gap: 6px; align-items: center; }
 
-/* Instructions button — bottom-right corner */
+/* Instructions button - bottom-right corner */
 .pb-app .pb-help-btn {
   position: absolute;
   bottom: 22px;
@@ -114,7 +114,7 @@
 
 .pb-app .meter-wrap { display: flex; align-items: center; gap: 8px; }
 
-/* Record / playback row — reuses .input-btn (and .live for the red dot). */
+/* Record / playback row - reuses .input-btn (and .live for the red dot). */
 .pb-app .record-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pb-app #rec-label {
   font-size: 12px;
@@ -559,7 +559,7 @@
    No effect on a mouse, so desktop behavior is identical. */
 .pb-app .knob canvas { touch-action: none; }
 
-/* Touch reorder controls (added by PedalBoard.js) — hidden by default;
+/* Touch reorder controls (added by PedalBoard.js) - hidden by default;
    on desktop pedals are reordered by dragging, so these never show there. */
 .pb-app .pb-reorder-group { display: none; }
 

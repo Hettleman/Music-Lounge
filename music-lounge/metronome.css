@@ -1,4 +1,4 @@
-/* ===== Metronome app — matches tuner aesthetic ===== */
+/* ===== Metronome app - matches tuner aesthetic ===== */
 
 .metro-app {
   background-color: #e3d1b8;
@@ -248,7 +248,7 @@
 }
 
 /* =====================================================================
-   MOBILE / PHONE LAYOUT — all inside media queries; desktop unchanged.
+   MOBILE / PHONE LAYOUT - all inside media queries; desktop unchanged.
    The controls already stack in a centered column; on a phone we shrink
    the pendulum/BPM, let the rows wrap, and allow the column to scroll if
    it's taller than the (short) viewport.

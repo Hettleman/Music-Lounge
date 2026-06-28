@@ -1,5 +1,5 @@
 /**
- * PedalBoard — board drop zone, pedal ordering, and audio-chain sync.
+ * PedalBoard - board drop zone, pedal ordering, and audio-chain sync.
  *
  * Owns the ordered list of Pedal instances. Any mutation (add, remove,
  * reorder) re-renders the DOM row and calls `engine.setChain()` with the
@@ -41,7 +41,7 @@ export class PedalBoard {
     if (this.pedals.length) {
       this.setStatus(`chain: in → ${this.pedals.map((p) => p.type).join(' → ')} → out`);
     } else {
-      this.setStatus('board empty — signal passes straight through');
+      this.setStatus('board empty - signal passes straight through');
     }
   }
 
@@ -71,7 +71,7 @@ export class PedalBoard {
     this.pedals.splice(i, 1);
     pedal.el.remove();
     this.syncChain();
-    // free the worklet node — disconnect and let GC reclaim the processor
+    // free the worklet node - disconnect and let GC reclaim the processor
     try { pedal.node.disconnect(); } catch (_) {}
   }
 

@@ -1,0 +1,1282 @@
+/* ===== Guitar Lounge — all rules scoped under .ml-app ===== */
+
+.ml-app {
+  background-color: #e3d1b8;
+  filter: sepia(20%);
+}
+
+.ml-app .whole-guitar {
+  height: 75vh;
+  height: 100%;
+  transform: scale(0.95);
+  transform-origin: top center;
+  position: relative;
+  padding-top: 42px;
+}
+
+/* Neck/headstock transition — trapezoid that fans from the 190px headstock
+   down to the 150px fretboard, overlapping both so no background shows through */
+.ml-app .headstock-triangle {
+  position: absolute;
+  width: 190px;
+  height: 0;
+  left: 50%;
+  right: 50%;
+  border-left: 20px solid transparent;
+  border-right: 20px solid transparent;
+  border-top: 24px solid rgb(82, 56, 28);
+  transform: translate(-50%, -100%);
+}
+
+/* Acoustic headstock — dark rosewood veneer */
+.ml-app .headstock-rectangle {
+  position: absolute;
+  width: 190px;
+  height: 90px;
+  left: 50%;
+  right: 50%;
+  transform: translate(-50%, -111.1%);
+  border-radius: 8px 8px 3px 3px;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 18%, rgba(120, 84, 44, 0.4) 0%, transparent 70%),
+    linear-gradient(160deg, #3c2614 0%, #281a0d 45%, #341f0f 100%);
+  box-shadow: 2px 1px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(150, 110, 60, 0.3);
+}
+
+/* Guitar body — acoustic dreadnought (natural spruce) */
+.ml-app .guitar-body {
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  width: 550px;
+  height: 200px;
+  top: 660px;
+  transform: translate(-50%, -35%);
+  border-top-left-radius: 150px;
+  border-top-right-radius: 150px;
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 10%, rgba(247, 218, 146, 0.85) 0%, transparent 60%),
+    radial-gradient(ellipse 105% 85% at 50% 108%, rgba(78, 50, 18, 0.55) 0%, transparent 62%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.022) 0px, rgba(0,0,0,0.022) 1px,
+      transparent 1px, transparent 9px
+    ),
+    radial-gradient(ellipse 95% 95% at 46% 26%, #e6c07b 0%, #cea35c 48%, #a87d40 100%);
+  box-shadow:
+    2px 3px 12px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 4px rgba(241, 229, 198, 0.65),
+    inset 0 0 0 6px rgba(120, 88, 44, 0.45);
+}
+
+/* Sound hole + rosette — sits just below the neck join */
+.ml-app .guitar-body::after {
+  content: '';
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, rgba(36, 20, 6, 0.92) 55%, rgba(14, 7, 2, 0.98) 100%);
+  top: 64%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 4px rgba(120, 82, 38, 0.92),
+    0 0 0 6px rgba(206, 168, 100, 0.85),
+    0 0 0 9px rgba(120, 82, 38, 0.85),
+    inset 0 2px 10px rgba(0, 0, 0, 0.78);
+  z-index: 2;
+}
+
+/* Acoustic pickguard (tortoise, treble side of sound hole) */
+.ml-app .guitar-body::before {
+  content: '';
+  position: absolute;
+  width: 60px;
+  height: 70px;
+  top: 116px;
+  left: 50%;
+  transform: translateX(26px) rotate(12deg);
+  background: linear-gradient(135deg, #7e431f 0%, #5a2f17 50%, #3c1d0d 100%);
+  border-radius: 62% 38% 52% 48% / 64% 56% 44% 36%;
+  box-shadow: inset 0 1px 2px rgba(255,180,120,0.18), 0 1px 4px rgba(0,0,0,0.3);
+  opacity: 0.92;
+  z-index: 2;
+}
+
+/* Body bridge + pins (acoustic) */
+.ml-app .body-detail {
+  position: absolute;
+  width: 122px;
+  height: 22px;
+  top: 168px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 6px / 55%;
+  background: linear-gradient(180deg, #3c2614 0%, #251509 55%, #160c04 100%);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(140,96,48,0.45);
+  z-index: 3;
+}
+/* bone saddle */
+.ml-app .body-detail::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 16px;
+  width: 100px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ece3c4, #c9bd97);
+}
+/* bridge pins */
+.ml-app .body-detail::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 22px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fffef8, #d9d2bb);
+  box-shadow:
+    16px 0 0 #e8e1ca, 32px 0 0 #e8e1ca, 48px 0 0 #e8e1ca,
+    64px 0 0 #e8e1ca, 80px 0 0 #e8e1ca;
+}
+
+/* ---------- FRETBOARD ----------- */
+
+.ml-app .fretboard {
+  width: 150px;
+  height: 650px;
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  transform: translate(-50%, 0%);
+  overflow: visible;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px,
+      transparent 1px, transparent 22px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px,
+      transparent 2px, transparent 30px
+    ),
+    linear-gradient(to right, rgb(82, 56, 28), rgb(96, 68, 36), rgb(78, 52, 24));
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6), inset 2px 0 4px rgba(0,0,0,0.2), inset -2px 0 4px rgba(0,0,0,0.2);
+}
+
+/* Fret number markers */
+.ml-app .fret-markers {
+  position: absolute;
+  width: 22px;
+  height: 100%;
+  left: 154px;
+  top: 0;
+  pointer-events: none;
+}
+
+.ml-app .fret-num {
+  position: absolute;
+  font-family: 'Fascinate Inline', cursive;
+  font-size: 10px;
+  color: rgba(130, 95, 45, 0.75);
+  line-height: 15px;
+  left: 2px;
+  filter: sepia(0%) !important;
+}
+
+.ml-app .fret-num-3  { top: 141px; }
+.ml-app .fret-num-5  { top: 256px; }
+.ml-app .fret-num-7  { top: 353px; }
+.ml-app .fret-num-9  { top: 433px; }
+.ml-app .fret-num-12 { top: 523px; }
+
+.ml-app .mute-btn {
+  position: absolute;
+  top: -42px;
+  width: 15px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: #bbb;
+  -webkit-text-stroke: 1px #bbb;
+  cursor: pointer;
+  user-select: none;
+  z-index: 15;
+}
+
+.ml-app .mute-btn[data-string="1"] { left: 13px; }
+.ml-app .mute-btn[data-string="2"] { left: 35px; }
+.ml-app .mute-btn[data-string="3"] { left: 57px; }
+.ml-app .mute-btn[data-string="4"] { left: 79px; }
+.ml-app .mute-btn[data-string="5"] { left: 101px; }
+.ml-app .mute-btn[data-string="6"] { left: 123px; }
+
+.ml-app .mute-btn.muted { color: red; -webkit-text-stroke: 1px red; }
+
+.ml-app .nut {
+  position: absolute;
+  background: linear-gradient(to bottom, #e8e5d2, #c8c4a6, #dedad0);
+  height: 10px;
+  width: 100%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* -------- STRINGS --------- */
+
+.ml-app .strings {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.ml-app .string {
+  position: absolute;
+  height: 810px;
+  transform: translate(0, -100px);
+}
+
+/* Varying string thickness — string 1 = low E (thickest), string 6 = high e (thinnest) */
+.ml-app .string:nth-child(1) {
+  width: 5px;
+  left: 18px;
+  background: linear-gradient(to right, #909090, #d8d8d8 40%, #c0c0c0 60%, #888);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+.ml-app .string:nth-child(2) {
+  width: 4px;
+  left: 41px;
+  background: linear-gradient(to right, #9a9a9a, #e0e0e0 40%, #c8c8c8 60%, #909090);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+.ml-app .string:nth-child(3) {
+  width: 3px;
+  left: 63px;
+  background: linear-gradient(to right, #aaa, #e8e8e8 40%, #d0d0d0 60%, #999);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+}
+.ml-app .string:nth-child(4) {
+  width: 2px;
+  left: 86px;
+  background: linear-gradient(to right, #bbb, #f0f0f0 50%, #aaa);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.ml-app .string:nth-child(5) {
+  width: 2px;
+  left: 108px;
+  background: linear-gradient(to right, #ccc, #f5f5f5 50%, #bbb);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+.ml-app .string:nth-child(6) {
+  width: 1px;
+  left: 130px;
+  background: #e8e8e8;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* ---------- FRETS ----------- */
+
+.ml-app .frets {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.ml-app .fret {
+  position: absolute;
+  width: 150px;
+  height: 5px;
+  background: linear-gradient(to bottom, #d0d0d0, #a8a8a8 50%, #c0c0c0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+  border-radius: 1px;
+}
+
+.ml-app .fret:nth-child(1)  { top: 60px; }
+.ml-app .fret:nth-child(2)  { top: 120px; }
+.ml-app .fret:nth-child(3)  { top: 180px; }
+.ml-app .fret:nth-child(4)  { top: 240px; }
+.ml-app .fret:nth-child(5)  { top: 290px; }
+.ml-app .fret:nth-child(6)  { top: 340px; }
+.ml-app .fret:nth-child(7)  { top: 390px; }
+.ml-app .fret:nth-child(8)  { top: 430px; }
+.ml-app .fret:nth-child(9)  { top: 460px; }
+.ml-app .fret:nth-child(10) { top: 490px; }
+.ml-app .fret:nth-child(11) { top: 520px; }
+.ml-app .fret:nth-child(12) { top: 550px; }
+.ml-app .fret:nth-child(13) { top: 580px; }
+.ml-app .fret:nth-child(14) { top: 610px; }
+.ml-app .fret:nth-child(15) { top: 640px; }
+
+/* ----------- DOT INLAYS ---------- */
+
+.ml-app .dots {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.ml-app .dot {
+  position: absolute;
+  top: 148px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  left: 69.5px;
+  background: radial-gradient(circle at 38% 35%, rgba(255,245,220,0.9), rgba(210,195,160,0.85) 60%, rgba(170,155,120,0.8));
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.25), 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.ml-app .dot:nth-child(1) { top: 263px; }
+.ml-app .dot:nth-child(2) { top: 360px; }
+.ml-app .dot:nth-child(3) { top: 440px; }
+.ml-app .dot:nth-child(5) { top: 530px; }
+.ml-app .dot:nth-child(5) { top: 530px; left: 25px; }
+.ml-app .dot:nth-child(6) { top: 530px; left: 112px; }
+.ml-app .dot:nth-child(7) { top: 620px; }
+
+/* ------- Note dots -------- */
+
+.ml-app .e,
+.ml-app .f,
+.ml-app .fs,
+.ml-app .g,
+.ml-app .gs,
+.ml-app .a,
+.ml-app .as,
+.ml-app .b,
+.ml-app .c,
+.ml-app .cs,
+.ml-app .d,
+.ml-app .ds {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 7.5px;
+  background-color: silver;
+  /* 3D sphere highlight overlay — sits above JS-set background-color */
+  background-image: radial-gradient(circle at 38% 32%, rgba(255,255,255,0.55), rgba(0,0,0,0.0) 50%, rgba(0,0,0,0.18));
+  box-shadow: 0 2px 4px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+/* Selected state — class added by script.js */
+.ml-app .note-active {
+  transform: scale(1.22);
+  box-shadow: 0 0 12px rgba(255, 170, 0, 0.72), 0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,220,100,0.35);
+  z-index: 5;
+}
+
+.ml-app .e:nth-of-type(1) { top: 0px; left: 13px; }
+.ml-app .e:nth-of-type(2) { top: 530px; left: 13px; }
+.ml-app .e:nth-of-type(3) { top: 360px; left: 35px; }
+.ml-app .e:nth-of-type(4) { top: 90px; left: 57px; }
+.ml-app .e:nth-of-type(5) { top: 590px; left: 57px; }
+.ml-app .e:nth-of-type(6) { top: 440px; left: 79px; }
+.ml-app .e:nth-of-type(7) { top: 260px; left: 101px; }
+.ml-app .e:nth-of-type(8) { top: 0px; left: 123px; }
+.ml-app .e:nth-of-type(9) { top: 530px; left: 123px; }
+
+.ml-app .f:nth-of-type(1) { top: 35px; left: 13px; }
+.ml-app .f:nth-of-type(2) { top: 560px; left: 13px; }
+.ml-app .f:nth-of-type(3) { top: 405px; left: 35px; }
+.ml-app .f:nth-of-type(4) { top: 147px; left: 57px; }
+.ml-app .f:nth-of-type(5) { top: 620px; left: 57px; }
+.ml-app .f:nth-of-type(6) { top: 470px; left: 79px; }
+.ml-app .f:nth-of-type(7) { top: 310px; left: 101px; }
+.ml-app .f:nth-of-type(8) { top: 35px; left: 123px; }
+.ml-app .f:nth-of-type(9) { top: 560px; left: 123px; }
+
+.ml-app .fs:nth-of-type(1) { top: 90px; left: 13px; }
+.ml-app .fs:nth-of-type(2) { top: 590px; left: 13px; }
+.ml-app .fs:nth-of-type(3) { top: 440px; left: 35px; }
+.ml-app .fs:nth-of-type(4) { top: 205px; left: 57px; }
+.ml-app .fs:nth-of-type(5) { top: 500px; left: 79px; }
+.ml-app .fs:nth-of-type(6) { top: 360px; left: 101px; }
+.ml-app .fs:nth-of-type(7) { top: 90px; left: 123px; }
+.ml-app .fs:nth-of-type(8) { top: 590px; left: 123px; }
+
+.ml-app .g:nth-of-type(1) { top: 147px; left: 13px; }
+.ml-app .g:nth-of-type(2) { top: 620px; left: 13px; }
+.ml-app .g:nth-of-type(3) { top: 470px; left: 35px; }
+.ml-app .g:nth-of-type(4) { top: 260px; left: 57px; }
+.ml-app .g:nth-of-type(5) { top: 0px; left: 79px; }
+.ml-app .g:nth-of-type(6) { top: 530px; left: 79px; }
+.ml-app .g:nth-of-type(7) { top: 405px; left: 101px; }
+.ml-app .g:nth-of-type(8) { top: 147px; left: 123px; }
+.ml-app .g:nth-of-type(9) { top: 620px; left: 123px; }
+
+.ml-app .gs:nth-of-type(1) { top: 205px; left: 13px; }
+.ml-app .gs:nth-of-type(2) { top: 500px; left: 35px; }
+.ml-app .gs:nth-of-type(3) { top: 310px; left: 57px; }
+.ml-app .gs:nth-of-type(4) { top: 35px; left: 79px; }
+.ml-app .gs:nth-of-type(5) { top: 560px; left: 79px; }
+.ml-app .gs:nth-of-type(6) { top: 440px; left: 101px; }
+.ml-app .gs:nth-of-type(7) { top: 205px; left: 123px; }
+
+.ml-app .a:nth-of-type(1) { top: 260px; left: 13px; }
+.ml-app .a:nth-of-type(2) { top: 0px; left: 35px; }
+.ml-app .a:nth-of-type(3) { top: 530px; left: 35px; }
+.ml-app .a:nth-of-type(4) { top: 360px; left: 57px; }
+.ml-app .a:nth-of-type(5) { top: 90px; left: 79px; }
+.ml-app .a:nth-of-type(6) { top: 590px; left: 79px; }
+.ml-app .a:nth-of-type(7) { top: 470px; left: 101px; }
+.ml-app .a:nth-of-type(8) { top: 260px; left: 123px; }
+
+.ml-app .as:nth-of-type(1) { top: 310px; left: 13px; }
+.ml-app .as:nth-of-type(2) { top: 35px; left: 35px; }
+.ml-app .as:nth-of-type(3) { top: 560px; left: 35px; }
+.ml-app .as:nth-of-type(4) { top: 405px; left: 57px; }
+.ml-app .as:nth-of-type(5) { top: 147px; left: 79px; }
+.ml-app .as:nth-of-type(6) { top: 620px; left: 79px; }
+.ml-app .as:nth-of-type(7) { top: 500px; left: 101px; }
+.ml-app .as:nth-of-type(8) { top: 310px; left: 123px; }
+
+.ml-app .b:nth-of-type(1) { top: 360px; left: 13px; }
+.ml-app .b:nth-of-type(2) { top: 90px; left: 35px; }
+.ml-app .b:nth-of-type(3) { top: 590px; left: 35px; }
+.ml-app .b:nth-of-type(4) { top: 440px; left: 57px; }
+.ml-app .b:nth-of-type(5) { top: 205px; left: 79px; }
+.ml-app .b:nth-of-type(6) { top: 0px; left: 101px; }
+.ml-app .b:nth-of-type(7) { top: 530px; left: 101px; }
+.ml-app .b:nth-of-type(8) { top: 360px; left: 123px; }
+
+.ml-app .c:nth-of-type(1) { top: 405px; left: 13px; }
+.ml-app .c:nth-of-type(2) { top: 147px; left: 35px; }
+.ml-app .c:nth-of-type(3) { top: 620px; left: 35px; }
+.ml-app .c:nth-of-type(4) { top: 470px; left: 57px; }
+.ml-app .c:nth-of-type(5) { top: 260px; left: 79px; }
+.ml-app .c:nth-of-type(6) { top: 35px; left: 101px; }
+.ml-app .c:nth-of-type(7) { top: 560px; left: 101px; }
+.ml-app .c:nth-of-type(8) { top: 405px; left: 123px; }
+
+.ml-app .cs:nth-of-type(1) { top: 440px; left: 13px; }
+.ml-app .cs:nth-of-type(2) { top: 205px; left: 35px; }
+.ml-app .cs:nth-of-type(3) { top: 500px; left: 57px; }
+.ml-app .cs:nth-of-type(4) { top: 310px; left: 79px; }
+.ml-app .cs:nth-of-type(5) { top: 90px; left: 101px; }
+.ml-app .cs:nth-of-type(6) { top: 590px; left: 101px; }
+.ml-app .cs:nth-of-type(7) { top: 440px; left: 123px; }
+
+.ml-app .d:nth-of-type(1) { top: 470px; left: 13px; }
+.ml-app .d:nth-of-type(2) { top: 260px; left: 35px; }
+.ml-app .d:nth-of-type(3) { top: 0px; left: 57px; }
+.ml-app .d:nth-of-type(4) { top: 530px; left: 57px; }
+.ml-app .d:nth-of-type(5) { top: 360px; left: 79px; }
+.ml-app .d:nth-of-type(6) { top: 147px; left: 101px; }
+.ml-app .d:nth-of-type(7) { top: 620px; left: 101px; }
+.ml-app .d:nth-of-type(8) { top: 470px; left: 123px; }
+
+.ml-app .ds:nth-of-type(1) { top: 500px; left: 13px; }
+.ml-app .ds:nth-of-type(2) { top: 310px; left: 35px; }
+.ml-app .ds:nth-of-type(3) { top: 35px; left: 57px; }
+.ml-app .ds:nth-of-type(4) { top: 560px; left: 57px; }
+.ml-app .ds:nth-of-type(5) { top: 405px; left: 79px; }
+.ml-app .ds:nth-of-type(6) { top: 205px; left: 101px; }
+.ml-app .ds:nth-of-type(7) { top: 500px; left: 123px; }
+
+/* ---------- CAPO ----------- */
+
+.ml-app #capo {
+  position: absolute;
+  background: linear-gradient(to bottom,
+    #e0e0e0 0%,
+    #c4c4c4 20%,
+    #848484 50%,
+    #b8b8b8 78%,
+    #d8d8d8 100%);
+  width: 15px;
+  height: 14px;
+  left: 158px;
+  top: 35px;
+  cursor: ew-resize;
+  z-index: 10;
+  border-radius: 7px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+
+/* ---------- LOGO / PAGE-TITLE BANNER -----------
+   Shared banner used on every page. Fixed height (same div size everywhere);
+   the font scales down on narrow screens via the clamp in --page-header-font. */
+.ml-app .logo,
+.page-logo,
+.pb-app .pb-logo {
+  position: relative;
+  height: var(--page-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-family: 'Major Mono Display', monospace;
+  color: #fff;
+  font-size: var(--page-header-font);
+  background-color: olive;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 40;
+  margin: 0;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  letter-spacing: 2px;
+}
+
+/* ---------- PANELS ----------- */
+
+.ml-app .ml-help-btn {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  padding: 9px 18px;
+  background: olive;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.ml-app .ml-help-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.ml-app .Display {
+  position: absolute;
+  width: 250px;
+  height: 450px;
+  background-color: rgb(152, 116, 68);
+  top: 75px;
+  left: 65%;
+  border-radius: 15px;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.ml-app .top-part {
+  position: absolute;
+  width: 100%;
+  height: 50px;
+  background-color: olive;
+  font-family: var(--ui-font);
+  text-align: center;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 30px;
+}
+
+.ml-app .clear-btn {
+  position: absolute;
+  width: 150px;
+  height: 40px;
+  top: 535px;
+  left: 65%;
+  transform: translate(50px, 0);
+  background-color: #555;
+  color: white;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 20px;
+  font-family: var(--ui-font);
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 3px 0 #333, 0 4px 6px rgba(0,0,0,0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.ml-app .clear-btn:active {
+  transform: translate(50px, 2px);
+  box-shadow: 0 1px 0 #333, 0 2px 3px rgba(0,0,0,0.2);
+}
+
+/* Strum button — 3D press effect */
+.ml-app .strum {
+  position: absolute;
+  width: 150px;
+  height: 50px;
+  top: 360px;
+  left: 50px;
+  background: linear-gradient(to bottom, #e83030, #cc0000);
+  color: white;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 30px;
+  font-family: var(--ui-font);
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 5px 0 #880000, 0 6px 10px rgba(0,0,0,0.35);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.ml-app .strum:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #880000, 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.ml-app .chord-section-label {
+  position: absolute;
+  top: 202px;
+  left: 20px;
+  color: white;
+  font-family: var(--ui-font);
+  font-size: 16px;
+}
+
+.ml-app .Chord {
+  position: absolute;
+  width: 210px;
+  height: 115px;
+  top: 225px;
+  left: 20px;
+  background-color: olive;
+  color: white;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 38px;
+  font-family: var(--ui-font);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+}
+
+.ml-app .String-Notes {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.ml-app .String-1-Note,
+.ml-app .String-2-Note,
+.ml-app .String-3-Note,
+.ml-app .String-4-Note,
+.ml-app .String-5-Note,
+.ml-app .String-6-Note {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  top: 115px;
+  background-color: olive;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-family: var(--ui-font);
+  font-size: 20px;
+  border-radius: 4px;
+}
+
+.ml-app .String-1-Note { left: 10px; }
+.ml-app .String-2-Note { left: 50px; }
+.ml-app .String-3-Note { left: 90px; }
+.ml-app .String-4-Note { left: 130px; }
+.ml-app .String-5-Note { left: 170px; }
+.ml-app .String-6-Note { left: 210px; }
+
+.ml-app .String-Text {
+  position: absolute;
+  width: 100px;
+  height: 40px;
+  top: 75px;
+  left: 90px;
+  color: white;
+  font-family: var(--ui-font);
+  font-size: 30px;
+}
+
+/* ============================================================
+   SCALE PRACTICE PAGE
+   ============================================================ */
+
+/* Note dots injected by scale.js — positioned relative to the fretboard */
+.sp-app .sp-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sp-app .sp-note {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  border-radius: 10.5px;
+  /* negative margin keeps the larger dot centered on the string/fret position */
+  margin: -3px 0 0 -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: -0.3px;
+  line-height: 1;
+  /* scale note — cream */
+  color: #5a3a16;
+  background-color: #ece0c0;
+  background-image: radial-gradient(circle at 38% 32%, rgba(255,255,255,0.55), rgba(0,0,0,0.0) 50%, rgba(0,0,0,0.18));
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  z-index: 4;
+}
+
+/* root note — vivid brick red, stands apart from the scale notes */
+.sp-app .sp-note.sp-root {
+  color: #fff;
+  background-color: #c0392b;
+  box-shadow: 0 0 9px rgba(192,57,43,0.65), 0 2px 4px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+  z-index: 5;
+}
+
+/* ---------- Right-side control panel ---------- */
+.sp-app .sp-panel {
+  position: absolute;
+  width: 270px;
+  top: 90px;
+  left: 62%;
+  padding: 0 22px 22px;
+  background-color: rgb(152, 116, 68);
+  border-radius: 15px;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.sp-app .sp-panel-title {
+  margin: 0 -22px 18px;
+  padding: 14px 0;
+  background: olive;
+  border-radius: 15px 15px 0 0;
+  font-family: var(--ui-font);
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+.sp-app .sp-field-label {
+  display: block;
+  margin: 0 0 7px 2px;
+  font-family: var(--ui-font);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+
+.sp-app .sp-select {
+  display: block;
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  font-family: var(--ui-font);
+  font-size: 15px;
+  color: #3a2614;
+  background: #efe7d2;
+  border: 2px solid #6f5326;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+}
+
+.sp-app .sp-select:focus {
+  outline: none;
+  border-color: olive;
+  box-shadow: 0 0 0 2px rgba(128,128,0,0.45), inset 0 1px 3px rgba(0,0,0,0.25);
+}
+
+.sp-app .sp-hint {
+  margin-top: 16px;
+  font-family: var(--ui-font);
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ============================================================
+   TUNER PAGE
+   ============================================================ */
+
+/* Shared page banner — same olive header the Fretboard/Scale pages use */
+/* .page-logo / .pb-logo banner styling is shared with .ml-app .logo above */
+
+.tuner-app {
+  background-color: #e3d1b8;
+  filter: sepia(12%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Holds the absolutely-positioned tuner UI below the banner */
+.tuner-app .tuner-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Start / Stop button */
+.tuner-app .tuner-toggle {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 10px 28px;
+  background: olive;
+  color: #fff;
+  border: none;
+  border-radius: 22px;
+  font-family: var(--ui-font);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+}
+.tuner-app .tuner-toggle.on { background: #a23b2b; }
+.tuner-app .tuner-toggle:disabled { opacity: 0.6; cursor: default; }
+
+/* Faint vertical reference line — screen top down into the headstock */
+.tuner-app .tuner-centerline {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  bottom: 174px;
+  width: 2px;
+  background: linear-gradient(to bottom,
+    rgba(90, 60, 20, 0) 0%,
+    rgba(90, 60, 20, 0.28) 22%,
+    rgba(90, 60, 20, 0.42) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Readout: status, big note, cents */
+.tuner-app .tuner-readout {
+  position: absolute;
+  top: 13%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.tuner-app .tuner-status {
+  font-family: var(--ui-font);
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  color: #7a5a2a;
+  min-height: 22px;
+}
+.tuner-app .tuner-status.in  { color: #3f7d3a; }
+.tuner-app .tuner-status.off { color: #a8412f; }
+
+.tuner-app .tuner-note {
+  font-family: var(--ui-font);
+  font-weight: 800;
+  font-size: 128px;
+  line-height: 1.05;
+  color: #3a2614;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: color 0.15s ease;
+}
+.tuner-app .tuner-note.in { color: #3f7d3a; }
+
+.tuner-app .tuner-cents {
+  font-family: var(--ui-font);
+  font-weight: 700;
+  font-size: 20px;
+  color: #8a6a38;
+  min-height: 24px;
+}
+
+/* Cents meter with moving needle */
+.tuner-app .tuner-meter {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 46%;
+  width: min(560px, 82%);
+  height: 150px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+}
+.tuner-app .tuner-track {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+/* baseline */
+.tuner-app .tuner-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(90, 60, 20, 0.25);
+}
+.tuner-app .tuner-track .tick {
+  width: 2px;
+  height: 16px;
+  background: rgba(90, 60, 20, 0.4);
+  z-index: 1;
+}
+.tuner-app .tuner-track .tick.center {
+  width: 3px;
+  height: 30px;
+  background: rgba(90, 60, 20, 0.55);
+}
+.tuner-app .tuner-sign {
+  font-family: var(--ui-font);
+  font-size: 34px;
+  font-weight: 700;
+  color: #9a7a44;
+  padding: 0 14px;
+}
+
+/* Needle — slides left (flat) / right (sharp); aligns with the center line when in tune */
+.tuner-app .tuner-needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 116px;
+  margin-top: -58px;
+  border-radius: 3px;
+  background: #a8412f;
+  box-shadow: 0 0 12px rgba(168, 65, 47, 0.7);
+  transform: translateX(-50%);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.tuner-app .tuner-needle.in {
+  background: #3f9a38;
+  box-shadow: 0 0 16px rgba(63, 154, 56, 0.85);
+}
+.tuner-app .tuner-needle.off {
+  background: #a8412f;
+  box-shadow: 0 0 12px rgba(168, 65, 47, 0.7);
+}
+
+/* ---------- Acoustic headstock, anchored to the bottom ---------- */
+.tuner-app .tuner-headstock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 300px;
+  height: 220px;
+  z-index: 2;
+}
+.tuner-app .tuner-nut {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 44px;
+  width: 108px;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #e8e5d2, #c8c4a6, #dedad0);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+}
+.tuner-app .tuner-plate {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 52px;
+  bottom: 0;
+  width: 212px;
+  border-radius: 22px 22px 4px 4px;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 16%, rgba(120, 84, 44, 0.45) 0%, transparent 70%),
+    linear-gradient(160deg, #3c2614 0%, #281a0d 48%, #341f0f 100%);
+  box-shadow: 2px 1px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(150, 110, 60, 0.3);
+}
+/* Tuning pegs with note labels */
+.tuner-app .tuner-peg {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ui-font);
+  font-weight: 700;
+  font-size: 16px;
+  color: #2a1a0c;
+  background: radial-gradient(circle at 36% 30%, #f2efe4, #b8b09a);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, color 0.15s ease;
+}
+.tuner-app .tuner-peg.left  { left: -8px; }
+.tuner-app .tuner-peg.right { right: -8px; }
+.tuner-app .tuner-peg:nth-of-type(1) { top: 26px; }
+.tuner-app .tuner-peg:nth-of-type(2) { top: 82px; }
+.tuner-app .tuner-peg:nth-of-type(3) { top: 138px; }
+.tuner-app .tuner-peg:nth-of-type(4) { top: 26px; }
+.tuner-app .tuner-peg:nth-of-type(5) { top: 82px; }
+.tuner-app .tuner-peg:nth-of-type(6) { top: 138px; }
+.tuner-app .tuner-peg.active {
+  background: radial-gradient(circle at 36% 30%, #c4e8ba, #5fae54);
+  color: #15400f;
+  box-shadow: 0 0 16px rgba(95, 174, 84, 0.85), 0 2px 5px rgba(0, 0, 0, 0.4);
+  transform: scale(1.12);
+}
+
+/* ===== Tuner: tuning preset selector ===== */
+.tuner-app .tuner-tuning {
+  position: absolute;
+  top: 22px;
+  left: 20px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tuner-app .tuner-tuning label {
+  font-family: var(--ui-font);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #5a4a2a;
+}
+.tuner-app .tuner-tuning select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 7px 30px 7px 12px;
+  background: olive;
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.tuner-app .tuner-tuning select:focus { outline: 2px solid #c9b88f; outline-offset: 2px; }
+
+/* select + delete-button row */
+.tuner-app .tuner-tuning-controls { display: flex; align-items: center; gap: 6px; }
+.tuner-app .tuner-tuning-del {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: #8a3322;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.18);
+}
+.tuner-app .tuner-tuning-del:hover { background: #a23b2b; }
+.tuner-app .tuner-tuning-del:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28); }
+.tuner-app .tuner-tuning-del.hidden { display: none; }
+.tuner-app .tuner-tuning-rename { background: olive; }
+.tuner-app .tuner-tuning-rename:hover { background: #8a8a2a; }
+
+/* ---------------- Custom-tuning editor ---------------- */
+.tuner-app .tuner-editor {
+  position: absolute;
+  top: 22px;
+  left: 20px;
+  z-index: 40;
+  width: 232px;
+  padding: 16px;
+  background: linear-gradient(180deg, #6b5226 0%, #4a3519 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  font-family: var(--ui-font);
+  color: #f3ead6;
+}
+.tuner-app .tuner-editor.hidden { display: none; }
+.tuner-app .tuner-editor-title {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  color: #ffe9b0;
+}
+.tuner-app .tuner-editor-name { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.tuner-app .tuner-editor-name span { font-size: 11px; letter-spacing: 1px; color: #d8c79c; }
+.tuner-app .tuner-editor-name input {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+}
+.tuner-app .tuner-editor-name input:focus { outline: none; border-color: rgba(255, 255, 255, 0.6); }
+
+.tuner-app .tuner-editor-strings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tuner-app .tuner-edit-string { display: flex; flex-direction: column; gap: 3px; }
+.tuner-app .tuner-edit-string span { font-size: 10px; letter-spacing: 0.5px; color: #d8c79c; }
+.tuner-app .tuner-edit-note {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tuner-app .tuner-edit-note:focus { outline: none; border-color: rgba(255, 255, 255, 0.6); }
+
+.tuner-app .tuner-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tuner-app .tuner-edit-btn {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-family: var(--ui-font);
+  letter-spacing: 0.5px;
+  color: #f3ead6;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.tuner-app .tuner-edit-btn:hover { background: rgba(0, 0, 0, 0.42); }
+.tuner-app .tuner-edit-btn.primary { background: olive; border-color: olive; color: #fff; }
+.tuner-app .tuner-edit-btn.primary:hover { background: #8a8a2a; }
+.tuner-app .tuner-edit-btn:disabled { opacity: 0.55; cursor: default; }
+
+.tuner-app .tuner-edit-msg { min-height: 14px; margin-top: 8px; font-size: 11px; color: #e7dcc2; }
+.tuner-app .tuner-edit-msg.error { color: #ffb4a8; }
+
+@media (max-width: 560px) {
+  .tuner-app .tuner-tuning { top: 64px; left: 50%; transform: translateX(-50%); align-items: center; }
+  .tuner-app .tuner-editor { left: 50%; transform: translateX(-50%); top: 104px; }
+}
+
+/* =====================================================================
+   MOBILE / PHONE LAYOUT — fretboard, scale practice, tuner.
+   All inside max-width media queries; desktop rendering is byte-for-byte
+   unchanged (these rules don't apply above the breakpoint).
+
+   Goal (matches desktop): the neck fills the height so the bottom of the
+   screen lands at the bottom of the 15th fret, with the chord/scale panel
+   sitting to the RIGHT of the neck and never over it. The exact scale (so
+   the 15th fret hits the bottom on any phone height) and the left shift (so
+   the neck clears the panel on any width) are computed per-device by
+   fitGuitar() in main.js, which sets the two CSS vars below. The fallbacks
+   render sensibly before/without JS.
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* Fixed, non-scrolling stage like desktop: the guitar's lower body clips
+     at the screen bottom rather than being scrolled to. */
+  .app-container.ml-app,
+  .app-container.sp-app { overflow: hidden; }
+
+  /* Shift left (room for the panel) + scale up (fill the height). Both vars
+     are set by fitGuitar(); transform-origin stays top-center like desktop. */
+  .ml-app .whole-guitar {
+    transform-origin: top center;
+    transform: translateX(var(--ml-guitar-shift, -58px)) scale(var(--ml-guitar-scale, 0.9));
+  }
+
+  /* touch-action lets capo.js drag the capo without the page scrolling. */
+  .ml-app #capo { touch-action: none; }
+
+  /* Bigger acoustic sound hole + pickguard on phones (body-local px, so they
+     scale with the guitar). The neck still runs to the bottom of the screen,
+     so the hole's top is just below the fretboard and most of it is cut off
+     past the bottom edge — only the top arc shows. Mobile-only; desktop is
+     unchanged. */
+  .ml-app .guitar-body::after {
+    width: 196px;
+    height: 196px;
+    top: 205px;            /* translate(-50%,-50%) centers it → top edge ≈ 107 */
+    box-shadow:
+      0 0 0 7px rgba(120, 82, 38, 0.92),
+      0 0 0 11px rgba(206, 168, 100, 0.85),
+      0 0 0 16px rgba(120, 82, 38, 0.85),
+      inset 0 3px 16px rgba(0, 0, 0, 0.78);
+  }
+  .ml-app .guitar-body::before {
+    width: 108px;
+    height: 140px;
+    top: 178px;
+    transform: translateX(54px) rotate(15deg);
+  }
+
+  /* CHORD panel: to the RIGHT of the neck, anchored to the screen edge. */
+  .ml-app .Display {
+    left: auto; right: 8px; top: 78px;
+    transform: scale(0.62); transform-origin: top right;
+  }
+  .ml-app .clear-btn {
+    left: auto; right: 30px; top: 372px; transform: none;
+  }
+  .ml-app .clear-btn:active { transform: translateY(2px); }
+
+  /* Scale Practice: SCALE panel to the right, same idea as CHORD. */
+  .sp-app .sp-panel {
+    left: auto; right: 8px; top: 78px;
+    transform: scale(0.72); transform-origin: top right;
+  }
+  .sp-select { font-size: 16px; }   /* avoid iOS focus-zoom */
+
+  /* Instructions button: same level + same look as the Privacy button
+     (bottom-left), just mirrored to the bottom-right, so the two match. */
+  .ml-app .ml-help-btn {
+    position: fixed;
+    top: auto; left: auto;
+    bottom: 8px; right: 8px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 11px;
+    opacity: 0.9;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 5px 9px rgba(0, 0, 0, 0.25);
+  }
+  .ml-app .ml-help-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  /* ===== Tuner — stop the readout overlapping the Start/Tuning controls ===== */
+  .tuner-app .tuner-readout { top: 130px; }
+  .tuner-app .tuner-note    { font-size: 80px; }   /* 128px is too tall for a phone */
+  .tuner-app .tuner-status  { font-size: 14px; }
+  .tuner-app .tuner-meter   { height: 110px; top: 44%; }
+  .tuner-app .tuner-sign    { font-size: 26px; padding: 0 8px; }
+  .tuner-app .tuner-editor-name input,
+  .tuner-app .tuner-edit-note { font-size: 16px; }   /* avoid iOS focus-zoom */
+}
+
+@media (max-width: 480px) {
+  /* Narrower panels so they leave the neck more room on small phones. */
+  .ml-app .Display  { transform: scale(0.56); }
+  .sp-app .sp-panel { transform: scale(0.62); }
+  .tuner-app .tuner-note { font-size: 66px; }
+}
