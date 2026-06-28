@@ -51,14 +51,99 @@ body {
 .site-title {
   font-family: 'Fascinate Inline', cursive;
   font-size: 22px;
-  font-weight: 400;        /* keep the wordmark's look now that it's an <h1> */
+  font-weight: 400;        /* keep the wordmark's look */
   color: #fff;
   letter-spacing: 1.5px;
-  margin: 0 8px 0 0;       /* zero the default <h1> vertical margin */
-  padding-right: 10px;
-  border-right: 1px solid rgba(255,255,255,0.3);
+  margin: 0 8px 0 0;
+  padding: 0 10px 0 0;     /* button reset + keep the right gap */
+  border: none;            /* clear the default button border... */
+  border-right: 1px solid rgba(255,255,255,0.3);  /* ...keep the divider */
+  background: transparent; /* button reset */
   white-space: nowrap;
   text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+.site-title:hover { opacity: 0.85; }
+.site-title:active { transform: translateY(1px); }
+
+/* ===== Home / landing page ===== */
+.home-app {
+  background: var(--cream, #efe6cf);
+  overflow-y: auto;
+}
+
+.home-stage {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 64px) 20px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.home-hero { text-align: center; margin-bottom: clamp(24px, 5vh, 44px); }
+
+.home-title {
+  font-family: 'Fascinate Inline', cursive;
+  font-size: clamp(34px, 8vw, 64px);
+  color: olive;
+  margin: 0 0 14px;
+  letter-spacing: 1.5px;
+  text-shadow: 0 3px 8px rgba(0,0,0,0.16);
+}
+
+.home-tagline {
+  font-family: var(--ui-font);
+  font-size: clamp(14px, 2.2vw, 18px);
+  line-height: 1.55;
+  color: #43451c;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.home-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 22px 22px 24px;
+  background: rgb(152, 116, 68);
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.28), 0 7px 14px rgba(0,0,0,0.18);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.home-card:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0,0,0,0.28), 0 10px 18px rgba(0,0,0,0.2); }
+.home-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.28), 0 3px 6px rgba(0,0,0,0.15); }
+
+.home-card-name {
+  font-family: var(--ui-font);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.home-card-desc {
+  font-family: var(--ui-font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: #f3ead6;
+}
+
+@media (max-width: 768px) {
+  .home-grid { grid-template-columns: 1fr; gap: 14px; }
+  .home-stage { padding: 24px 14px 40px; }
 }
 
 .nav-tab {
