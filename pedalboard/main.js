@@ -7,6 +7,7 @@ import { PEDAL_TYPES } from './ui/Pedal.js';
 import { supabase } from '../supabase.js';
 import { listPedalboards, getPedalboard, savePedalboard, updatePedalboard, renamePedalboard, deletePedalboard } from '../db.js';
 import { registerTool } from '../state-store.js';
+import { initToneLookup } from './tone-lookup.js';
 
 const engine = new AudioEngine();
 
@@ -23,6 +24,11 @@ registerTool('pedalboard', {
   capture: () => board.serialize(),
   restore: (data) => board.loadBoard(data),
 });
+
+// AI tone lookup (search box + preview). All server responses it renders are
+// validated server-side AND re-filtered client-side, and applied through the
+// same hardened loadBoard() path as saved boards.
+initToneLookup(board);
 
 /* ---------------- pedal tray ---------------- */
 

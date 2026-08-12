@@ -403,6 +403,31 @@
             </div>
             <div id="pb-board-msg" class="pb-board-msg" role="status" aria-live="polite"></div>
           </div>
+
+          <!-- AI tone lookup. Signed-in users only (the /api/tone Pages
+               Function verifies the JWT server-side; the client check is just
+               UX). Results appear as a preview the user confirms - loading a
+               chain never silently replaces work in progress. All server text
+               is rendered via textContent, never innerHTML. -->
+          <div id="pb-tone" class="pb-tone">
+            <form id="pb-tone-form" class="pb-board-row pb-tone-form" autocomplete="off">
+              <input id="pb-tone-song" class="pb-name-input" type="text"
+                     placeholder="Song title" maxlength="100" aria-label="Song title" />
+              <input id="pb-tone-artist" class="pb-name-input" type="text"
+                     placeholder="Artist" maxlength="100" aria-label="Artist" />
+              <button type="submit" id="pb-tone-btn" class="input-btn pb-board-btn"
+                      title="Ask AI for a pedal chain that matches this song">TONE</button>
+            </form>
+            <div id="pb-tone-msg" class="pb-board-msg" role="status" aria-live="polite"></div>
+            <div id="pb-tone-preview" class="pb-tone-preview hidden">
+              <div id="pb-tone-chain" class="pb-tone-chain"></div>
+              <p id="pb-tone-note" class="pb-tone-note hidden"></p>
+              <div class="pb-board-row">
+                <button type="button" id="pb-tone-apply" class="input-btn pb-board-btn">LOAD ONTO BOARD</button>
+                <button type="button" id="pb-tone-dismiss" class="input-btn pb-board-btn pb-del-btn">✕</button>
+              </div>
+            </div>
+          </div>
         </section>
         <section id="pedal-tray"></section>
       </header>

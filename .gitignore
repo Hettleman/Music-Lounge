@@ -8,6 +8,9 @@ dist/
 .env
 .env.*
 *.local
+# Local secrets for `wrangler pages dev` (ANTHROPIC_API_KEY etc.) - never commit
+.dev.vars
+.dev.vars.*
 
 # Logs
 *.log
