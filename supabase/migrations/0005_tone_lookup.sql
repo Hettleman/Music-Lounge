@@ -264,3 +264,16 @@ revoke all on function public.record_tone_preset(text, text, text, boolean, json
 grant execute on function public.consume_tone_quota(uuid, integer, integer) to service_role;
 grant execute on function public.peek_tone_quota(uuid, integer)             to service_role;
 grant execute on function public.record_tone_preset(text, text, text, boolean, jsonb, text, text) to service_role;
+
+-- ============================ table access ==================================
+-- Explicit table privileges for service_role. This project's default
+-- privileges do NOT auto-grant new tables to service_role, so without these
+-- the Pages Function's own cache read (a direct SELECT on tone_presets) and
+-- the SECURITY INVOKER quota functions (which touch the quota tables AS
+-- service_role) get "permission denied for table" (a 403 from PostgREST) -
+-- even though service_role carries BYPASSRLS. Granting here is safe: the anon
+-- and authenticated roles remain fully revoked with no policies (browser can't
+-- touch these tables), and only the server holds a service_role key.
+grant select, insert         on public.tone_presets      to service_role;
+grant select, insert, update on public.tone_quota        to service_role;
+grant select, insert, update on public.tone_quota_global to service_role;
