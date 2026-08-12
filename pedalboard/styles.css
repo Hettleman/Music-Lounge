@@ -568,6 +568,56 @@
 }
 .pb-app .pb-board-msg.error { color: #ffb4a8; }
 
+/* ---------------- AI tone lookup ---------------- */
+/* Same visual language as the save/load block above: reuses .pb-board-row,
+   .pb-name-input and .input-btn, separated by the same hairline rule. */
+.pb-app .pb-tone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pb-app .pb-tone-form { flex-wrap: wrap; }
+.pb-app .pb-tone-form .pb-name-input { min-width: 120px; }
+
+.pb-app .pb-tone-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+}
+.pb-app .pb-tone-preview.hidden { display: none; }
+
+.pb-app .pb-tone-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-family: var(--ui-font);
+  color: #fff;
+}
+.pb-app .pb-tone-chain .pb-tone-chain-title { font-weight: 600; }
+.pb-app .pb-tone-chain .pb-tone-pedal { color: rgba(255, 255, 255, 0.85); }
+
+.pb-app .pb-tone-note {
+  margin: 0;
+  font-size: 12px;
+  font-family: var(--ui-font);
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.78);
+}
+.pb-app .pb-tone-note.hidden { display: none; }
+.pb-app .pb-tone-note .pb-tone-note-label {
+  font-style: normal;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 /* =====================================================================
    MOBILE / PHONE LAYOUT + TOUCH
    Layout rules live in max-width media queries; touch-action has no effect

@@ -34,7 +34,7 @@ There are five tools, each on its own tab.
 
 **Metronome.** BPM from 40 to 240 with a swinging pendulum, beat dots, a few time signatures, and tap tempo for when you don't know the number off the top of your head.
 
-**Pedal Board.** Drag pedals (distortion, overdrive, delay, reverb, chorus) into a signal chain and run your mic or an audio file through it. The chain processes left to right like a real board, there's an input meter, and you can save and load setups if you sign in.
+**Pedal Board.** Drag pedals (distortion, overdrive, delay, reverb, chorus) into a signal chain and run your mic or an audio file through it. The chain processes left to right like a real board, there's an input meter, and you can save and load setups if you sign in. Signed-in users can also type a song and artist into **AI Tone Lookup** and get back a pedal chain to load onto the board plus a short note on the real rig used on the record.
 
 ## How it's built
 
@@ -68,7 +68,8 @@ This is a side project, but I treated the data layer like it matters, partly bec
 - The client never sends a `user_id`. The column defaults to `auth.uid()` in the database, and the insert policy re-checks it, so there's no way to write a row as someone else.
 - Account deletion runs through a `SECURITY DEFINER` Postgres function so the app never needs a service-role key in the browser.
 - The whole site ships with a strict Content Security Policy and the usual security headers (HSTS, `X-Frame-Options`, `X-Content-Type-Options`, a locked-down `Permissions-Policy`, and same-origin COOP/CORP). You can see them in [`public/_headers`](public/_headers).
-- Dynamic content is written with `textContent`, never `innerHTML`, so there's no XSS surface from user input.
+- Dynamic content is written with `textContent`, never `innerHTML`, so there's no XSS surface from user input, including the AI-generated tone-lookup notes.
+- The AI Tone Lookup runs server-side in a Cloudflare Pages Function ([`functions/api/tone.js`](functions/api/tone.js)) so the Anthropic API key never touches the browser. It verifies the caller's Supabase token, checks a shared cache before spending anything, and enforces a per-user daily cap plus a site-wide daily circuit breaker in Postgres, so the API bill is bounded no matter how many accounts hit it.
 
 The database schema lives in [`supabase/migrations`](supabase/migrations) and is meant to be rebuildable from those files alone. More detail is in [`SECURITY.md`](SECURITY.md).
 
@@ -100,6 +101,38 @@ npm run build
 
 The output lands in `dist/`.
 
+### AI Tone Lookup (optional, needs the Pages Function)
+
+The tone lookup lives in a Cloudflare Pages Function, which `npm run dev` (Vite) does not serve. To run it locally you need `wrangler` and two server-only secrets that must never be committed:
+
+```bash
+npm install -g wrangler
+```
+
+Create a `.dev.vars` file in the project root (already git-ignored) with:
+
+```
+ANTHROPIC_API_KEY=your-anthropic-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+```
+
+Then build and serve the site plus the function together:
+
+```bash
+npm run build
+wrangler pages dev dist
+```
+
+In production these two values are set as encrypted secrets in the Cloudflare Pages dashboard (Production and Preview), not in any file. Apply `supabase/migrations/0005_tone_lookup.sql` to the Supabase project before using the feature.
+
+### Tests
+
+```bash
+npm test
+```
+
+Runs the Vitest suite (input validation, model-output clamping, and the quota / circuit-breaker logic for the tone endpoint).
+
 ## Project layout
 
 ```
@@ -111,8 +144,11 @@ music-lounge/         Fretboard, scales, tuner, metronome
 pedalboard/           Audio engine, effect worklets, and pedal UI
   audio/worklets/     One AudioWorklet per effect
   audio/wasm/         The compiled reverb
+  tone-lookup.js      AI Tone Lookup client (search box + preview)
+functions/api/        Cloudflare Pages Functions (server-side tone lookup)
 public/               Static files, security headers, robots/security.txt
 supabase/migrations/  Database schema and RLS policies
+tests/                Vitest suite for the tone-lookup validation and quotas
 ```
 
 ## Deployment
