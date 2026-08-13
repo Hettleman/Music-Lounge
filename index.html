@@ -403,6 +403,12 @@
             </div>
             <div id="pb-board-msg" class="pb-board-msg" role="status" aria-live="polite"></div>
           </div>
+        </section>
+        <!-- Right column: the pedal tray on top, then the AI tone lookup below
+             it, so the tone feature lives by the pedals instead of crowding the
+             left input panel. -->
+        <div id="pb-right">
+          <section id="pedal-tray"></section>
 
           <!-- AI tone lookup. Signed-in users only (the /api/tone Pages
                Function verifies the JWT server-side; the client check is just
@@ -410,12 +416,16 @@
                chain never silently replaces work in progress. All server text
                is rendered via textContent, never innerHTML. -->
           <div id="pb-tone" class="pb-tone">
-            <form id="pb-tone-form" class="pb-board-row pb-tone-form" autocomplete="off">
+            <div class="pb-tone-head">
+              <span class="pb-tone-title">AI Tone Lookup</span>
+              <span class="pb-tone-hint">Enter a song and its artist, and AI suggests a pedal chain that matches the record's guitar tone. Preview it, then load it onto the board.</span>
+            </div>
+            <form id="pb-tone-form" class="pb-tone-form" autocomplete="off">
               <input id="pb-tone-song" class="pb-name-input" type="text"
                      placeholder="Song title" maxlength="100" aria-label="Song title" />
               <input id="pb-tone-artist" class="pb-name-input" type="text"
                      placeholder="Artist" maxlength="100" aria-label="Artist" />
-              <button type="submit" id="pb-tone-btn" class="input-btn pb-board-btn"
+              <button type="submit" id="pb-tone-btn" class="input-btn pb-board-btn pb-tone-btn"
                       title="Ask AI for a pedal chain that matches this song">TONE</button>
             </form>
             <div id="pb-tone-msg" class="pb-board-msg" role="status" aria-live="polite"></div>
@@ -428,8 +438,7 @@
               </div>
             </div>
           </div>
-        </section>
-        <section id="pedal-tray"></section>
+        </div>
       </header>
       <main id="board-area">
         <div id="signal-label-in">IN&nbsp;→</div>
